@@ -1,0 +1,26 @@
+[
+  {
+    "rentang": "(0.049, 0.25]",
+    "n_uji": 4320,
+    "tingkat_galat": 0.352778,
+    "tingkat_galat_pct": 35.28
+  },
+  {
+    "rentang": "(0.25, 0.5]",
+    "n_uji": 8900,
+    "tingkat_galat": 0.192584,
+    "tingkat_galat_pct": 19.26
+  },
+  {
+    "rentang": "(0.5, 0.75]",
+    "n_uji": 8378,
+    "tingkat_galat": 0.122225,
+    "tingkat_galat_pct": 12.22
+  },
+  {
+    "rentang": "(0.75, 1.0]",
+    "n_uji": 9018,
+    "tingkat_galat": 0.047572,
+    "tingkat_galat_pct": 4.76
+  }
+]

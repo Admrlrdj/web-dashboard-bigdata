@@ -1,0 +1,47 @@
+[
+  {
+    "model": "SVM (LinearSVC)",
+    "akurasi_mean": 0.8467,
+    "akurasi_std": 0.0018,
+    "f1_makro_mean": 0.8029,
+    "f1_makro_std": 0.0006,
+    "f1_neg_mean": 0.7099,
+    "f1_neg_std": 0.0005,
+    "f1_pos_mean": 0.8958,
+    "f1_pos_std": 0.0017,
+    "auc_mean": 0.8788,
+    "auc_std": 0.0033,
+    "waktu_latih_s_mean": 15.1959,
+    "waktu_latih_s_std": 0.1008
+  },
+  {
+    "model": "Logistic Regression",
+    "akurasi_mean": 0.8416,
+    "akurasi_std": 0.0002,
+    "f1_makro_mean": 0.7989,
+    "f1_makro_std": 0.0014,
+    "f1_neg_mean": 0.7062,
+    "f1_neg_std": 0.0031,
+    "f1_pos_mean": 0.8915,
+    "f1_pos_std": 0.0003,
+    "auc_mean": 0.8783,
+    "auc_std": 0.0018,
+    "waktu_latih_s_mean": 4.7095,
+    "waktu_latih_s_std": 0.1764
+  },
+  {
+    "model": "Naive Bayes",
+    "akurasi_mean": 0.7774,
+    "akurasi_std": 0.0019,
+    "f1_makro_mean": 0.7275,
+    "f1_makro_std": 0.0001,
+    "f1_neg_mean": 0.611,
+    "f1_neg_std": 0.0024,
+    "f1_pos_mean": 0.8441,
+    "f1_pos_std": 0.0023,
+    "auc_mean": 0.798,
+    "auc_std": 0.0047,
+    "waktu_latih_s_mean": 0.37,
+    "waktu_latih_s_std": 0.0476
+  }
+]

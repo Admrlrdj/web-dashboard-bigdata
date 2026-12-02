@@ -1,0 +1,37 @@
+[
+  {
+    "langkah": "komentar mentah",
+    "sisa_baris": 223168,
+    "dibuang": 0
+  },
+  {
+    "langkah": "tanpa komentar kosong",
+    "sisa_baris": 223160,
+    "dibuang": 8
+  },
+  {
+    "langkah": "tanpa [deleted]/[removed]",
+    "sisa_baris": 214514,
+    "dibuang": 8646
+  },
+  {
+    "langkah": "tanpa komentar bot",
+    "sisa_baris": 214400,
+    "dibuang": 114
+  },
+  {
+    "langkah": "punya pasangan post",
+    "sisa_baris": 214400,
+    "dibuang": 0
+  },
+  {
+    "langkah": "tanpa duplikat dalam post",
+    "sisa_baris": 211539,
+    "dibuang": 2861
+  },
+  {
+    "langkah": "minimal 3 token",
+    "sisa_baris": 201496,
+    "dibuang": 10043
+  }
+]

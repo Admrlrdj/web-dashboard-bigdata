@@ -1,0 +1,62 @@
+[
+  {
+    "model": "SVM (LinearSVC)",
+    "parameter": "regParam",
+    "nilai": 0.0001,
+    "f1_validasi": 0.8371
+  },
+  {
+    "model": "SVM (LinearSVC)",
+    "parameter": "regParam",
+    "nilai": 0.001,
+    "f1_validasi": 0.8393
+  },
+  {
+    "model": "SVM (LinearSVC)",
+    "parameter": "regParam",
+    "nilai": 0.01,
+    "f1_validasi": 0.8383
+  },
+  {
+    "model": "SVM (LinearSVC)",
+    "parameter": "regParam",
+    "nilai": 0.1,
+    "f1_validasi": 0.8294
+  },
+  {
+    "model": "Logistic Regression",
+    "parameter": "regParam",
+    "nilai": 0.0001,
+    "f1_validasi": 0.8081
+  },
+  {
+    "model": "Logistic Regression",
+    "parameter": "regParam",
+    "nilai": 0.001,
+    "f1_validasi": 0.8219
+  },
+  {
+    "model": "Logistic Regression",
+    "parameter": "regParam",
+    "nilai": 0.01,
+    "f1_validasi": 0.8312
+  },
+  {
+    "model": "Logistic Regression",
+    "parameter": "regParam",
+    "nilai": 0.1,
+    "f1_validasi": 0.8292
+  },
+  {
+    "model": "Naive Bayes",
+    "parameter": "smoothing",
+    "nilai": 0.5,
+    "f1_validasi": 0.7773
+  },
+  {
+    "model": "Naive Bayes",
+    "parameter": "smoothing",
+    "nilai": 1.0,
+    "f1_validasi": 0.7775
+  }
+]

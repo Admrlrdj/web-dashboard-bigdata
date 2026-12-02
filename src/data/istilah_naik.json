@@ -1,0 +1,152 @@
+[
+  {
+    "istilah": "chatgpt",
+    "df_awal": 3,
+    "df_akhir": 961,
+    "prop_awal_%": 0.002,
+    "prop_akhir_%": 1.483,
+    "log2_rasio": 8.986,
+    "n_post_akhir": 143,
+    "porsi_post_terbesar": 0.074
+  },
+  {
+    "istilah": "getty",
+    "df_awal": 0,
+    "df_akhir": 109,
+    "prop_awal_%": 0.0,
+    "prop_akhir_%": 0.168,
+    "log2_rasio": 7.858,
+    "n_post_akhir": 4,
+    "porsi_post_terbesar": 0.505
+  },
+  {
+    "istilah": "llms",
+    "df_awal": 1,
+    "df_akhir": 191,
+    "prop_awal_%": 0.001,
+    "prop_akhir_%": 0.295,
+    "log2_rasio": 7.662,
+    "n_post_akhir": 55,
+    "porsi_post_terbesar": 0.147
+  },
+  {
+    "istilah": "llm",
+    "df_awal": 2,
+    "df_akhir": 162,
+    "prop_awal_%": 0.001,
+    "prop_akhir_%": 0.25,
+    "log2_rasio": 6.84,
+    "n_post_akhir": 52,
+    "porsi_post_terbesar": 0.105
+  },
+  {
+    "istilah": "llama",
+    "df_awal": 2,
+    "df_akhir": 120,
+    "prop_awal_%": 0.001,
+    "prop_akhir_%": 0.185,
+    "log2_rasio": 6.41,
+    "n_post_akhir": 19,
+    "porsi_post_terbesar": 0.175
+  },
+  {
+    "istilah": "harmonic",
+    "df_awal": 12,
+    "df_akhir": 182,
+    "prop_awal_%": 0.009,
+    "prop_akhir_%": 0.281,
+    "log2_rasio": 4.892,
+    "n_post_akhir": 45,
+    "porsi_post_terbesar": 0.154
+  },
+  {
+    "istilah": "diffusion",
+    "df_awal": 27,
+    "df_akhir": 391,
+    "prop_awal_%": 0.02,
+    "prop_akhir_%": 0.603,
+    "log2_rasio": 4.884,
+    "n_post_akhir": 114,
+    "porsi_post_terbesar": 0.11
+  },
+  {
+    "istilah": "sd",
+    "df_awal": 22,
+    "df_akhir": 167,
+    "prop_awal_%": 0.016,
+    "prop_akhir_%": 0.258,
+    "log2_rasio": 3.945,
+    "n_post_akhir": 51,
+    "porsi_post_terbesar": 0.138
+  },
+  {
+    "istilah": "prompts",
+    "df_awal": 28,
+    "df_akhir": 142,
+    "prop_awal_%": 0.02,
+    "prop_akhir_%": 0.219,
+    "log2_rasio": 3.378,
+    "n_post_akhir": 89,
+    "porsi_post_terbesar": 0.042
+  },
+  {
+    "istilah": "bing",
+    "df_awal": 23,
+    "df_akhir": 113,
+    "prop_awal_%": 0.017,
+    "prop_akhir_%": 0.174,
+    "log2_rasio": 3.324,
+    "n_post_akhir": 41,
+    "porsi_post_terbesar": 0.133
+  },
+  {
+    "istilah": "cumulative",
+    "df_awal": 23,
+    "df_akhir": 92,
+    "prop_awal_%": 0.017,
+    "prop_akhir_%": 0.142,
+    "log2_rasio": 3.031,
+    "n_post_akhir": 14,
+    "porsi_post_terbesar": 0.815
+  },
+  {
+    "istilah": "artists",
+    "df_awal": 68,
+    "df_akhir": 237,
+    "prop_awal_%": 0.05,
+    "prop_akhir_%": 0.366,
+    "log2_rasio": 2.863,
+    "n_post_akhir": 56,
+    "porsi_post_terbesar": 0.397
+  },
+  {
+    "istilah": "copyrighted",
+    "df_awal": 33,
+    "df_akhir": 110,
+    "prop_awal_%": 0.024,
+    "prop_akhir_%": 0.17,
+    "log2_rasio": 2.784,
+    "n_post_akhir": 17,
+    "porsi_post_terbesar": 0.436
+  },
+  {
+    "istilah": "layoffs",
+    "df_awal": 32,
+    "df_akhir": 100,
+    "prop_awal_%": 0.023,
+    "prop_akhir_%": 0.154,
+    "log2_rasio": 2.69,
+    "n_post_akhir": 36,
+    "porsi_post_terbesar": 0.16
+  },
+  {
+    "istilah": "dall",
+    "df_awal": 47,
+    "df_akhir": 140,
+    "prop_awal_%": 0.034,
+    "prop_akhir_%": 0.216,
+    "log2_rasio": 2.631,
+    "n_post_akhir": 60,
+    "porsi_post_terbesar": 0.079
+  }
+]

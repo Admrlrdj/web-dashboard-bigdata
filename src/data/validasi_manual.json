@@ -1,0 +1,54 @@
+{
+  "terisi": 300,
+  "total": 300,
+  "cocok_3kelas": 155,
+  "akurasi_vader_vs_manual_3kelas": 0.5166666666666667,
+  "akurasi_3kelas_ci95": [
+    0.463,
+    0.577
+  ],
+  "kappa_vader_vs_manual_3kelas": 0.275,
+  "kappa_3kelas_ci95": [
+    0.193,
+    0.358
+  ],
+  "precision_vader": {
+    "positif": 0.42,
+    "netral": 0.68,
+    "negatif": 0.45
+  },
+  "n_biner": 144,
+  "akurasi_vader_vs_manual_biner": 0.6041666666666666,
+  "kappa_vader_vs_manual_biner": 0.21,
+  "akurasi_svm_vs_manual_biner": 0.618,
+  "kappa_svm_vs_manual_biner": 0.249,
+  "estimasi_populasi_manual": {
+    "positif": 0.338,
+    "netral": 0.353,
+    "negatif": 0.309
+  },
+  "estimasi_akurasi_vader_populasi": 0.479,
+  "confusion_matrix": [
+    {
+      "label_manual": "positif",
+      "vader_positif": 42,
+      "vader_netral": 19,
+      "vader_negatif": 25,
+      "total_manual": 86
+    },
+    {
+      "label_manual": "netral",
+      "vader_positif": 26,
+      "vader_netral": 68,
+      "vader_negatif": 30,
+      "total_manual": 124
+    },
+    {
+      "label_manual": "negatif",
+      "vader_positif": 32,
+      "vader_netral": 13,
+      "vader_negatif": 45,
+      "total_manual": 90
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "H": 12.763627306790283,
+  "p": 0.001692051377349832,
+  "epsilon_kuadrat": 0.004962530057072427,
+  "n_per_grup": {
+    "negatif": 69,
+    "netral": 88,
+    "positif": 2416
+  },
+  "median_score": {
+    "negatif": 261.0,
+    "netral": 382.0,
+    "positif": 393.0
+  }
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "metode": "VADER, Python satu proses",
+    "waktu_s": 36.1,
+    "komentar_per_detik": 5574.2
+  },
+  {
+    "metode": "VADER, pandas UDF Spark local[12]",
+    "waktu_s": 8.5,
+    "komentar_per_detik": 23709.1
+  },
+  {
+    "metode": "TF-IDF + SVM Spark local[12]",
+    "waktu_s": 2.6,
+    "komentar_per_detik": 76210.5
+  }
+]

@@ -1,0 +1,506 @@
+{
+  "tahunan": [
+    {
+      "subreddit": "MachineLearning",
+      "year": 2014,
+      "n_komentar": 519,
+      "rata_compound": 0.433,
+      "pct_positif": 73.6,
+      "pct_netral": 13.49,
+      "pct_negatif": 12.91
+    },
+    {
+      "subreddit": "MachineLearning",
+      "year": 2015,
+      "n_komentar": 815,
+      "rata_compound": 0.3525,
+      "pct_positif": 64.79,
+      "pct_netral": 23.8,
+      "pct_negatif": 11.41
+    },
+    {
+      "subreddit": "MachineLearning",
+      "year": 2016,
+      "n_komentar": 4423,
+      "rata_compound": 0.3241,
+      "pct_positif": 63.71,
+      "pct_netral": 19.06,
+      "pct_negatif": 17.23
+    },
+    {
+      "subreddit": "MachineLearning",
+      "year": 2017,
+      "n_komentar": 7165,
+      "rata_compound": 0.2495,
+      "pct_positif": 58.37,
+      "pct_netral": 19.86,
+      "pct_negatif": 21.77
+    },
+    {
+      "subreddit": "MachineLearning",
+      "year": 2018,
+      "n_komentar": 6151,
+      "rata_compound": 0.2658,
+      "pct_positif": 59.86,
+      "pct_netral": 20.27,
+      "pct_negatif": 19.87
+    },
+    {
+      "subreddit": "MachineLearning",
+      "year": 2019,
+      "n_komentar": 14459,
+      "rata_compound": 0.2044,
+      "pct_positif": 55.33,
+      "pct_netral": 19.72,
+      "pct_negatif": 24.95
+    },
+    {
+      "subreddit": "MachineLearning",
+      "year": 2020,
+      "n_komentar": 19300,
+      "rata_compound": 0.226,
+      "pct_positif": 57.69,
+      "pct_netral": 18.28,
+      "pct_negatif": 24.03
+    },
+    {
+      "subreddit": "MachineLearning",
+      "year": 2021,
+      "n_komentar": 14855,
+      "rata_compound": 0.2498,
+      "pct_positif": 58.37,
+      "pct_netral": 20.23,
+      "pct_negatif": 21.4
+    },
+    {
+      "subreddit": "MachineLearning",
+      "year": 2022,
+      "n_komentar": 11688,
+      "rata_compound": 0.2795,
+      "pct_positif": 60.76,
+      "pct_netral": 20.23,
+      "pct_negatif": 19.01
+    },
+    {
+      "subreddit": "MachineLearning",
+      "year": 2023,
+      "n_komentar": 6194,
+      "rata_compound": 0.2062,
+      "pct_positif": 54.2,
+      "pct_netral": 22.75,
+      "pct_negatif": 23.05
+    },
+    {
+      "subreddit": "artificial",
+      "year": 2013,
+      "n_komentar": 51,
+      "rata_compound": 0.2209,
+      "pct_positif": 60.78,
+      "pct_netral": 7.84,
+      "pct_negatif": 31.37
+    },
+    {
+      "subreddit": "artificial",
+      "year": 2014,
+      "n_komentar": 7,
+      "rata_compound": 0.2369,
+      "pct_positif": 57.14,
+      "pct_netral": 42.86,
+      "pct_negatif": 0.0
+    },
+    {
+      "subreddit": "artificial",
+      "year": 2015,
+      "n_komentar": 239,
+      "rata_compound": 0.2549,
+      "pct_positif": 58.58,
+      "pct_netral": 21.34,
+      "pct_negatif": 20.08
+    },
+    {
+      "subreddit": "artificial",
+      "year": 2016,
+      "n_komentar": 385,
+      "rata_compound": 0.2467,
+      "pct_positif": 57.4,
+      "pct_netral": 23.12,
+      "pct_negatif": 19.48
+    },
+    {
+      "subreddit": "artificial",
+      "year": 2017,
+      "n_komentar": 1316,
+      "rata_compound": 0.1869,
+      "pct_positif": 55.09,
+      "pct_netral": 21.12,
+      "pct_negatif": 23.78
+    },
+    {
+      "subreddit": "artificial",
+      "year": 2018,
+      "n_komentar": 2310,
+      "rata_compound": 0.1868,
+      "pct_positif": 52.99,
+      "pct_netral": 22.6,
+      "pct_negatif": 24.42
+    },
+    {
+      "subreddit": "artificial",
+      "year": 2019,
+      "n_komentar": 2533,
+      "rata_compound": 0.2119,
+      "pct_positif": 55.9,
+      "pct_netral": 19.86,
+      "pct_negatif": 24.24
+    },
+    {
+      "subreddit": "artificial",
+      "year": 2020,
+      "n_komentar": 2863,
+      "rata_compound": 0.2407,
+      "pct_positif": 56.72,
+      "pct_netral": 24.17,
+      "pct_negatif": 19.11
+    },
+    {
+      "subreddit": "artificial",
+      "year": 2021,
+      "n_komentar": 2830,
+      "rata_compound": 0.2372,
+      "pct_positif": 56.4,
+      "pct_netral": 23.22,
+      "pct_negatif": 20.39
+    },
+    {
+      "subreddit": "artificial",
+      "year": 2022,
+      "n_komentar": 2719,
+      "rata_compound": 0.2428,
+      "pct_positif": 56.79,
+      "pct_netral": 25.27,
+      "pct_negatif": 17.95
+    },
+    {
+      "subreddit": "artificial",
+      "year": 2023,
+      "n_komentar": 2868,
+      "rata_compound": 0.2397,
+      "pct_positif": 57.15,
+      "pct_netral": 20.99,
+      "pct_negatif": 21.86
+    },
+    {
+      "subreddit": "datascience",
+      "year": 2015,
+      "n_komentar": 112,
+      "rata_compound": 0.3886,
+      "pct_positif": 71.43,
+      "pct_netral": 10.71,
+      "pct_negatif": 17.86
+    },
+    {
+      "subreddit": "datascience",
+      "year": 2016,
+      "n_komentar": 19,
+      "rata_compound": -0.0871,
+      "pct_positif": 31.58,
+      "pct_netral": 26.32,
+      "pct_negatif": 42.11
+    },
+    {
+      "subreddit": "datascience",
+      "year": 2017,
+      "n_komentar": 290,
+      "rata_compound": 0.3241,
+      "pct_positif": 61.72,
+      "pct_netral": 22.76,
+      "pct_negatif": 15.52
+    },
+    {
+      "subreddit": "datascience",
+      "year": 2018,
+      "n_komentar": 1886,
+      "rata_compound": 0.3039,
+      "pct_positif": 62.88,
+      "pct_netral": 20.47,
+      "pct_negatif": 16.65
+    },
+    {
+      "subreddit": "datascience",
+      "year": 2019,
+      "n_komentar": 8126,
+      "rata_compound": 0.2681,
+      "pct_positif": 59.21,
+      "pct_netral": 21.92,
+      "pct_negatif": 18.88
+    },
+    {
+      "subreddit": "datascience",
+      "year": 2020,
+      "n_komentar": 19581,
+      "rata_compound": 0.3066,
+      "pct_positif": 63.12,
+      "pct_netral": 18.37,
+      "pct_negatif": 18.51
+    },
+    {
+      "subreddit": "datascience",
+      "year": 2021,
+      "n_komentar": 26451,
+      "rata_compound": 0.2831,
+      "pct_positif": 61.8,
+      "pct_netral": 17.34,
+      "pct_negatif": 20.86
+    },
+    {
+      "subreddit": "datascience",
+      "year": 2022,
+      "n_komentar": 32999,
+      "rata_compound": 0.2366,
+      "pct_positif": 57.03,
+      "pct_netral": 21.82,
+      "pct_negatif": 21.15
+    },
+    {
+      "subreddit": "datascience",
+      "year": 2023,
+      "n_komentar": 8342,
+      "rata_compound": 0.2125,
+      "pct_positif": 55.17,
+      "pct_netral": 22.11,
+      "pct_negatif": 22.73
+    }
+  ],
+  "uji_tren": [
+    {
+      "subreddit": "artificial",
+      "n": 18121,
+      "rho_tahun_compound": 0.028277,
+      "p": 0.000140694
+    },
+    {
+      "subreddit": "MachineLearning",
+      "n": 85569,
+      "rho_tahun_compound": -0.015586,
+      "p": 5.125157e-06
+    },
+    {
+      "subreddit": "datascience",
+      "n": 97806,
+      "rho_tahun_compound": -0.062726,
+      "p": 7.636457e-86
+    }
+  ],
+  "post_tahunan": [
+    {
+      "year": 2013,
+      "subreddit": "artificial",
+      "n_post": 2,
+      "total_score": 221,
+      "total_comments": 55
+    },
+    {
+      "year": 2014,
+      "subreddit": "MachineLearning",
+      "n_post": 2,
+      "total_score": 778,
+      "total_comments": 535
+    },
+    {
+      "year": 2014,
+      "subreddit": "artificial",
+      "n_post": 1,
+      "total_score": 88,
+      "total_comments": 7
+    },
+    {
+      "year": 2015,
+      "subreddit": "MachineLearning",
+      "n_post": 8,
+      "total_score": 4191,
+      "total_comments": 858
+    },
+    {
+      "year": 2015,
+      "subreddit": "artificial",
+      "n_post": 7,
+      "total_score": 1127,
+      "total_comments": 246
+    },
+    {
+      "year": 2015,
+      "subreddit": "datascience",
+      "n_post": 1,
+      "total_score": 324,
+      "total_comments": 115
+    },
+    {
+      "year": 2016,
+      "subreddit": "MachineLearning",
+      "n_post": 45,
+      "total_score": 21401,
+      "total_comments": 4695
+    },
+    {
+      "year": 2016,
+      "subreddit": "artificial",
+      "n_post": 22,
+      "total_score": 2350,
+      "total_comments": 415
+    },
+    {
+      "year": 2016,
+      "subreddit": "datascience",
+      "n_post": 1,
+      "total_score": 233,
+      "total_comments": 19
+    },
+    {
+      "year": 2017,
+      "subreddit": "MachineLearning",
+      "n_post": 71,
+      "total_score": 42473,
+      "total_comments": 7683
+    },
+    {
+      "year": 2017,
+      "subreddit": "artificial",
+      "n_post": 64,
+      "total_score": 8451,
+      "total_comments": 1454
+    },
+    {
+      "year": 2017,
+      "subreddit": "datascience",
+      "n_post": 9,
+      "total_score": 3398,
+      "total_comments": 304
+    },
+    {
+      "year": 2018,
+      "subreddit": "MachineLearning",
+      "n_post": 96,
+      "total_score": 54320,
+      "total_comments": 6664
+    },
+    {
+      "year": 2018,
+      "subreddit": "artificial",
+      "n_post": 129,
+      "total_score": 20298,
+      "total_comments": 2507
+    },
+    {
+      "year": 2018,
+      "subreddit": "datascience",
+      "n_post": 47,
+      "total_score": 19433,
+      "total_comments": 2130
+    },
+    {
+      "year": 2019,
+      "subreddit": "MachineLearning",
+      "n_post": 134,
+      "total_score": 69937,
+      "total_comments": 16207
+    },
+    {
+      "year": 2019,
+      "subreddit": "artificial",
+      "n_post": 139,
+      "total_score": 21064,
+      "total_comments": 2792
+    },
+    {
+      "year": 2019,
+      "subreddit": "datascience",
+      "n_post": 128,
+      "total_score": 77791,
+      "total_comments": 8722
+    },
+    {
+      "year": 2020,
+      "subreddit": "MachineLearning",
+      "n_post": 213,
+      "total_score": 162260,
+      "total_comments": 20999
+    },
+    {
+      "year": 2020,
+      "subreddit": "artificial",
+      "n_post": 177,
+      "total_score": 28041,
+      "total_comments": 3163
+    },
+    {
+      "year": 2020,
+      "subreddit": "datascience",
+      "n_post": 210,
+      "total_score": 121825,
+      "total_comments": 20870
+    },
+    {
+      "year": 2021,
+      "subreddit": "MachineLearning",
+      "n_post": 196,
+      "total_score": 154068,
+      "total_comments": 16150
+    },
+    {
+      "year": 2021,
+      "subreddit": "artificial",
+      "n_post": 162,
+      "total_score": 28638,
+      "total_comments": 3125
+    },
+    {
+      "year": 2021,
+      "subreddit": "datascience",
+      "n_post": 241,
+      "total_score": 143605,
+      "total_comments": 28125
+    },
+    {
+      "year": 2022,
+      "subreddit": "MachineLearning",
+      "n_post": 176,
+      "total_score": 136108,
+      "total_comments": 12747
+    },
+    {
+      "year": 2022,
+      "subreddit": "artificial",
+      "n_post": 195,
+      "total_score": 34016,
+      "total_comments": 3048
+    },
+    {
+      "year": 2022,
+      "subreddit": "datascience",
+      "n_post": 288,
+      "total_score": 181018,
+      "total_comments": 35355
+    },
+    {
+      "year": 2023,
+      "subreddit": "MachineLearning",
+      "n_post": 57,
+      "total_score": 41562,
+      "total_comments": 6921
+    },
+    {
+      "year": 2023,
+      "subreddit": "artificial",
+      "n_post": 101,
+      "total_score": 17371,
+      "total_comments": 3101
+    },
+    {
+      "year": 2023,
+      "subreddit": "datascience",
+      "n_post": 65,
+      "total_score": 37646,
+      "total_comments": 8859
+    }
+  ]
+}

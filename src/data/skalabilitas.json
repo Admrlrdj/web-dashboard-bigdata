@@ -1,0 +1,104 @@
+{
+  "inti": [
+    {
+      "beban": "W1 VADER UDF",
+      "inti": 1,
+      "mean": 36.305,
+      "std": 0.608,
+      "speedup": 1.0,
+      "efisiensi": 1.0
+    },
+    {
+      "beban": "W1 VADER UDF",
+      "inti": 2,
+      "mean": 22.307,
+      "std": 0.406,
+      "speedup": 1.628,
+      "efisiensi": 0.814
+    },
+    {
+      "beban": "W1 VADER UDF",
+      "inti": 4,
+      "mean": 13.247,
+      "std": 0.16,
+      "speedup": 2.741,
+      "efisiensi": 0.685
+    },
+    {
+      "beban": "W1 VADER UDF",
+      "inti": 8,
+      "mean": 9.017,
+      "std": 0.522,
+      "speedup": 4.026,
+      "efisiensi": 0.503
+    },
+    {
+      "beban": "W1 VADER UDF",
+      "inti": 12,
+      "mean": 8.372,
+      "std": 0.42,
+      "speedup": 4.336,
+      "efisiensi": 0.361
+    },
+    {
+      "beban": "W2 TF-IDF + SVM",
+      "inti": 1,
+      "mean": 97.584,
+      "std": 1.331,
+      "speedup": 1.0,
+      "efisiensi": 1.0
+    },
+    {
+      "beban": "W2 TF-IDF + SVM",
+      "inti": 2,
+      "mean": 64.732,
+      "std": 0.324,
+      "speedup": 1.507,
+      "efisiensi": 0.754
+    },
+    {
+      "beban": "W2 TF-IDF + SVM",
+      "inti": 4,
+      "mean": 100.721,
+      "std": 2.144,
+      "speedup": 0.969,
+      "efisiensi": 0.242
+    },
+    {
+      "beban": "W2 TF-IDF + SVM",
+      "inti": 8,
+      "mean": 110.961,
+      "std": 2.7,
+      "speedup": 0.879,
+      "efisiensi": 0.11
+    },
+    {
+      "beban": "W2 TF-IDF + SVM",
+      "inti": 12,
+      "mean": 168.901,
+      "std": 6.101,
+      "speedup": 0.578,
+      "efisiensi": 0.048
+    }
+  ],
+  "fraksi": [
+    {
+      "fraksi": 0.25,
+      "mean": 95.9,
+      "std": 2.0,
+      "n_komentar_perkiraan": 39973.0
+    },
+    {
+      "fraksi": 0.5,
+      "mean": 146.62,
+      "std": 3.2,
+      "n_komentar_perkiraan": 79946.0
+    },
+    {
+      "fraksi": 1.0,
+      "mean": 175.39,
+      "std": 4.96,
+      "n_komentar_perkiraan": 159891.0
+    }
+  ]
+}

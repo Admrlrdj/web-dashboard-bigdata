@@ -1,0 +1,36 @@
+{
+  "labels": [
+    "Negatif",
+    "Positif"
+  ],
+  "matrix": [
+    [
+      5734,
+      2065
+    ],
+    [
+      2626,
+      20191
+    ]
+  ],
+  "per_subreddit": [
+    {
+      "subreddit": "artificial",
+      "n_uji": 2798,
+      "akurasi": 0.8481,
+      "f1_makro": 0.8095
+    },
+    {
+      "subreddit": "MachineLearning",
+      "n_uji": 12160,
+      "akurasi": 0.8493,
+      "f1_makro": 0.8091
+    },
+    {
+      "subreddit": "datascience",
+      "n_uji": 15658,
+      "akurasi": 0.8446,
+      "f1_makro": 0.7964
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "ringkasan": {
+    "n_post": 2987,
+    "n_komentar_mentah": 223168,
+    "n_komentar_mentah_pandas": 223174,
+    "n_komentar_silver": 201496,
+    "n_data_model": 159891,
+    "waktu_ingest_s": 3.8052463430000216,
+    "waktu_vader_tulis_silver_s": 9.501427403000037,
+    "sebaran_total_pct": {
+      "positif": 58.77,
+      "netral": 20.1,
+      "negatif": 21.14
+    },
+    "param_terbaik": {
+      "SVM (LinearSVC)": 0.001,
+      "Logistic Regression": 0.01,
+      "Naive Bayes": 1.0
+    },
+    "svm_akurasi_mean": 0.8467365255474082,
+    "svm_akurasi_sd": 0.0017544754283793666,
+    "svm_f1makro_mean": 0.8028954161981946,
+    "svm_f1makro_sd": 0.000612377128804459,
+    "svm_auc_mean": 0.8787722216944952,
+    "throughput": {
+      "VADER, Python satu proses": 5574.0,
+      "VADER, pandas UDF Spark local[12]": 23709.0,
+      "TF-IDF + SVM Spark local[12]": 76210.0
+    },
+    "n_post_korelasi": 2573,
+    "kruskal": {
+      "H": 12.763627306790283,
+      "p": 0.001692051377349832,
+      "eps2": 0.004962530057072427
+    },
+    "speedup_maks": {
+      "W1 VADER UDF": 4.34,
+      "W2 TF-IDF + SVM": 1.51
+    }
+  },
+  "lingkungan": {
+    "tanggal": "2026-11-16T18:18:28",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+    "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+    "inti_logis": 12,
+    "ram_GB": 16.1,
+    "python": "3.12.3",
+    "java": "openjdk version \"21.0.13.0.3\" 2026-10-24",
+    "pyspark": "4.0.1",
+    "pandas": "3.1.1",
+    "numpy": "2.5.4",
+    "scikit_learn": "1.9.1",
+    "scipy": "1.18.1",
+    "pyarrow": "26.0.1",
+    "vaderSentiment": "3.3.2",
+    "matplotlib": "3.11.2",
+    "spark_driver_memory": "3g",
+    "berkas_data": {
+      "Top_Posts.csv": {
+        "ukuran_MB": 0.65,
+        "md5": "2f1e805275c3269ae68f3cc63050070e"
+      },
+      "Top_Posts_Comments.csv": {
+        "ukuran_MB": 61.2,
+        "md5": "594b411bbbd40588905dffcbb134aa7b"
+      },
+      "Reddit Data (Preprocessed).csv": {
+        "ukuran_MB": 177.47,
+        "md5": "be6696d10db2a5648c5724fd5c534535"
+      }
+    },
+    "pymongo": "4.19.0",
+    "mongodb": "7.0.48",
+    "streamlit": "1.66.1"
+  },
+  "mongodb": {
+    "status": "berhasil",
+    "versi": "7.0.48",
+    "database": "reddit_ai_pjbl",
+    "dokumen_posts": 2987,
+    "komentar_tersimpan": 201496,
+    "waktu_muat_s": 0.6022334069999715,
+    "ukuran_data_MB": 73.699438,
+    "cocok_dengan_spark": true,
+    "contoh_query": [
+      {
+        "post_title": "How the AI be walking on the 17th generation",
+        "score": 1243,
+        "rata_compound": 0.2895933333333333
+      },
+      {
+        "post_title": "Google maps immersive view - uses AI and computer vision to fuse billions of images with real-time traffic and weather, creating a 3d simulation of the world that shows you the vibe of a place",
+        "score": 759,
+        "rata_compound": 0.18881666666666666
+      },
+      {
+        "post_title": "This is the new outpainting capability of Dall-E 2 🔥🔥🔥🔥🔥",
+        "score": 567,
+        "rata_compound": 0.3550166666666667
+      }
+    ]
+  },
+  "audit_preprocessed": {
+    "komentar_asli_not_pct": 20.65,
+    "kolom_comment_preprocessed_not_pct": 1.78,
+    "kolom_comment_preprocessed_clean_not_pct": 0.0,
+    "catatan_parser_cr": "Dua komentar pada post_id=budoyb memuat karakter carriage return tunggal (\\r) sehingga pandas membaca 223.174 baris sementara Spark mempertahankan 223.168 baris utuh."
+  },
+  "kelompok": {
+    "nama": "Kelompok 6 (Hobby Sholat Jum'at)",
+    "kelas": "A1",
+    "prodi": "Teknologi Rekayasa Perangkat Lunak, Sekolah Vokasi IPB University",
+    "tahun": 2026,
+    "anggota": [
+      {
+        "nama": "Muhammad Nuno Sabil",
+        "nim": "J0403241093"
+      },
+      {
+        "nama": "Muhammad Karel Putra Shelvion",
+        "nim": "J0403241136"
+      },
+      {
+        "nama": "Radja Admiral",
+        "nim": "J0403241151"
+      }
+    ]
+  }
+}

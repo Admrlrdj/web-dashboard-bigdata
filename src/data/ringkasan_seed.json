@@ -1,0 +1,65 @@
+[
+  {
+    "seed": 42,
+    "model": "SVM (LinearSVC)",
+    "akurasi": 0.8468,
+    "f1_makro": 0.8028,
+    "waktu_latih_s_bulat": 15
+  },
+  {
+    "seed": 42,
+    "model": "Logistic Regression",
+    "akurasi": 0.8416,
+    "f1_makro": 0.7987,
+    "waktu_latih_s_bulat": 5
+  },
+  {
+    "seed": 42,
+    "model": "Naive Bayes",
+    "akurasi": 0.7761,
+    "f1_makro": 0.7276,
+    "waktu_latih_s_bulat": 0
+  },
+  {
+    "seed": 123,
+    "model": "SVM (LinearSVC)",
+    "akurasi": 0.845,
+    "f1_makro": 0.8023,
+    "waktu_latih_s_bulat": 15
+  },
+  {
+    "seed": 123,
+    "model": "Logistic Regression",
+    "akurasi": 0.8417,
+    "f1_makro": 0.8004,
+    "waktu_latih_s_bulat": 5
+  },
+  {
+    "seed": 123,
+    "model": "Naive Bayes",
+    "akurasi": 0.7766,
+    "f1_makro": 0.7276,
+    "waktu_latih_s_bulat": 0
+  },
+  {
+    "seed": 2026,
+    "model": "SVM (LinearSVC)",
+    "akurasi": 0.8485,
+    "f1_makro": 0.8035,
+    "waktu_latih_s_bulat": 15
+  },
+  {
+    "seed": 2026,
+    "model": "Logistic Regression",
+    "akurasi": 0.8414,
+    "f1_makro": 0.7976,
+    "waktu_latih_s_bulat": 5
+  },
+  {
+    "seed": 2026,
+    "model": "Naive Bayes",
+    "akurasi": 0.7796,
+    "f1_makro": 0.7275,
+    "waktu_latih_s_bulat": 0
+  }
+]

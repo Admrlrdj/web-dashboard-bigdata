@@ -1,0 +1,42 @@
+[
+  {
+    "subreddit": "artificial",
+    "positif": 10164,
+    "netral": 4087,
+    "negatif": 3870,
+    "positif_%": 56.09,
+    "netral_%": 22.55,
+    "negatif_%": 21.36,
+    "total": 18121
+  },
+  {
+    "subreddit": "MachineLearning",
+    "positif": 49858,
+    "netral": 16932,
+    "negatif": 18779,
+    "positif_%": 58.27,
+    "netral_%": 19.79,
+    "negatif_%": 21.95,
+    "total": 85569
+  },
+  {
+    "subreddit": "datascience",
+    "positif": 58390,
+    "netral": 19473,
+    "negatif": 19943,
+    "positif_%": 59.7,
+    "netral_%": 19.91,
+    "negatif_%": 20.39,
+    "total": 97806
+  },
+  {
+    "subreddit": "Total",
+    "positif": 118412,
+    "netral": 40492,
+    "negatif": 42592,
+    "positif_%": 58.77,
+    "netral_%": 20.1,
+    "negatif_%": 21.14,
+    "total": 201496
+  }
+]

@@ -1,0 +1,242 @@
+@import "tailwindcss";
+
+/* ============================================================================
+ * Design System: Editorial Riset & Publikasi (Kelompok 6 IPB Big Data)
+ * Warm Archival Paper (light default) + Archival Ink (dark toggle via .dark)
+ * Color roles follow better-colors (primitives -> semantic roles) and WCAG AA.
+ * ============================================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* Primitives: Warm Stone Neutral Ramp */
+  --stone-25: #fcfbf9;
+  --stone-50: #f8f7f4;
+  --stone-100: #f1efe9;
+  --stone-200: #e6e3da;
+  --stone-300: #d8d4c9;
+  --stone-400: #9f9b90;
+  --stone-600: #575b64;
+  --stone-700: #3d4048;
+  --stone-900: #17181c;
+
+  /* Primitives: Academic Cobalt Accent Ramp */
+  --cobalt-50: #eff4ff;
+  --cobalt-100: #dbe7fe;
+  --cobalt-600: #1d4ed8;
+  --cobalt-700: #1e40af;
+
+  /* Primitives: Semantic & Data Series */
+  --series-artificial: #1d4ed8;
+  --series-ml: #c2410c;
+  --series-ds: #0f766e;
+
+  --sentiment-pos: #1d4ed8;
+  --sentiment-pos-soft: #eff4ff;
+  --sentiment-pos-text: #1e3a8a;
+
+  --sentiment-neu: #475569;
+  --sentiment-neu-soft: #f1f5f9;
+  --sentiment-neu-text: #334155;
+
+  --sentiment-neg: #b91c1c;
+  --sentiment-neg-soft: #fef2f2;
+  --sentiment-neg-text: #991b1b;
+
+  --verified-solid: #0f766e;
+  --verified-soft: #f0fdfa;
+  --verified-text: #115e59;
+
+  --warn-solid: #b45309;
+  --warn-soft: #fffbeb;
+  --warn-text: #92400e;
+
+  /* Semantic Surface & Text Roles */
+  --bg-canvas: var(--stone-50);
+  --bg-surface: #ffffff;
+  --bg-subtle: var(--stone-100);
+  --bg-hover: var(--stone-200);
+  --bg-elevated: #ffffff;
+
+  --border-subtle: #dfdcd4;
+  --border-strong: #8d8a81;
+  --border-focus: #1d4ed8;
+
+  --text-primary: var(--stone-900);
+  --text-secondary: var(--stone-700);
+  --text-muted: var(--stone-600);
+
+  --accent-solid: var(--cobalt-600);
+  --accent-hover: var(--cobalt-700);
+  --accent-soft: var(--cobalt-50);
+  --accent-border: #bfdbfe;
+  --accent-fg: #ffffff;
+
+  /* Chart grid & chrome */
+  --chart-grid: #e5e2da;
+  --chart-axis: #575b64;
+  --chart-tooltip-bg: #ffffff;
+  --chart-tooltip-border: #cfcbbd;
+
+  /* Elevation shadow reserved strictly for overlays & modals */
+  --shadow-overlay: 0 12px 28px -8px rgba(23, 24, 28, 0.14), 0 0 0 1px rgba(23, 24, 28, 0.06);
+  --shadow-popover: 0 6px 16px -4px rgba(23, 24, 28, 0.10), 0 0 0 1px rgba(23, 24, 28, 0.06);
+
+  /* Layout metrics */
+  --topbar-height: 4rem;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --bg-canvas: #0f1116;
+  --bg-surface: #161922;
+  --bg-subtle: #1d222e;
+  --bg-hover: #252b3a;
+  --bg-elevated: #1c202c;
+
+  --border-subtle: #2a3142;
+  --border-strong: #5c6782;
+  --border-focus: #60a5fa;
+
+  --text-primary: #f2f4f8;
+  --text-secondary: #c2c8d6;
+  --text-muted: #98a2b6;
+
+  --accent-solid: #2563eb;
+  --accent-hover: #3b82f6;
+  --accent-soft: #172540;
+  --accent-border: #2b4a82;
+  --accent-fg: #ffffff;
+
+  --series-artificial: #60a5fa;
+  --series-ml: #fb923c;
+  --series-ds: #2dd4bf;
+
+  --sentiment-pos: #60a5fa;
+  --sentiment-pos-soft: #172540;
+  --sentiment-pos-text: #bfdbfe;
+
+  --sentiment-neu: #94a3b8;
+  --sentiment-neu-soft: #1e2533;
+  --sentiment-neu-text: #cbd5e1;
+
+  --sentiment-neg: #f87171;
+  --sentiment-neg-soft: #36191e;
+  --sentiment-neg-text: #fecaca;
+
+  --verified-solid: #2dd4bf;
+  --verified-soft: #112e2d;
+  --verified-text: #99f6e4;
+
+  --warn-solid: #fbbf24;
+  --warn-soft: #332611;
+  --warn-text: #fde68a;
+
+  --chart-grid: #272e3f;
+  --chart-axis: #9aa3b5;
+  --chart-tooltip-bg: #1c202c;
+  --chart-tooltip-border: #3a4359;
+
+  --shadow-overlay: 0 16px 36px -8px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-popover: 0 8px 20px -4px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+@theme inline {
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Base layer: typography, scroll padding for sticky chrome, accessible cursor affordance */
+@layer base {
+  html {
+    scroll-padding-block-start: calc(var(--topbar-height) + 1rem);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    line-height: 1.5;
+    overflow-x: clip;
+  }
+
+  /* Accessible interactive affordance (R-39) */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* Clear WCAG 2.2 focus-visible indicator on every interactive element (R-32) */
+  :focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+  }
+
+  /* Suppress transitions cleanly during theme switch (better-ui) */
+  html.theme-switching *,
+  html.theme-switching *::before,
+  html.theme-switching *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
+
+/* Utility classes for editorial typography & numeric precision */
+.font-editorial {
+  font-family: var(--font-serif);
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-pretty {
+  text-wrap: pretty;
+}
+
+/* Honor prefers-reduced-motion globally (R-39 / WCAG 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Recharts accessible styling integration */
+.recharts-cartesian-axis-tick-value {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  fill: var(--chart-axis);
+}
+
+.recharts-default-tooltip {
+  background-color: var(--chart-tooltip-bg) !important;
+  border: 1px solid var(--chart-tooltip-border) !important;
+  border-radius: 8px !important;
+  box-shadow: var(--shadow-popover) !important;
+}

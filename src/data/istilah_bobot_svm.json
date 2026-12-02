@@ -1,0 +1,182 @@
+[
+  {
+    "istilah": "onslaught",
+    "bobot": 0.739,
+    "abs_bobot": 0.739,
+    "arah": "positif"
+  },
+  {
+    "istilah": "but best",
+    "bobot": 0.703,
+    "abs_bobot": 0.703,
+    "arah": "positif"
+  },
+  {
+    "istilah": "garnered",
+    "bobot": 0.693,
+    "abs_bobot": 0.693,
+    "arah": "positif"
+  },
+  {
+    "istilah": "more days",
+    "bobot": 0.687,
+    "abs_bobot": 0.687,
+    "arah": "positif"
+  },
+  {
+    "istilah": "took classes",
+    "bobot": 0.687,
+    "abs_bobot": 0.687,
+    "arah": "positif"
+  },
+  {
+    "istilah": "knocks",
+    "bobot": 0.683,
+    "abs_bobot": 0.683,
+    "arah": "positif"
+  },
+  {
+    "istilah": "divine",
+    "bobot": 0.681,
+    "abs_bobot": 0.681,
+    "arah": "positif"
+  },
+  {
+    "istilah": "resets",
+    "bobot": 0.673,
+    "abs_bobot": 0.673,
+    "arah": "positif"
+  },
+  {
+    "istilah": "without worrying",
+    "bobot": 0.665,
+    "abs_bobot": 0.665,
+    "arah": "positif"
+  },
+  {
+    "istilah": "necessarily bad",
+    "bobot": 0.659,
+    "abs_bobot": 0.659,
+    "arah": "positif"
+  },
+  {
+    "istilah": "doesn't stop",
+    "bobot": 0.657,
+    "abs_bobot": 0.657,
+    "arah": "positif"
+  },
+  {
+    "istilah": "yess",
+    "bobot": 0.651,
+    "abs_bobot": 0.651,
+    "arah": "positif"
+  },
+  {
+    "istilah": "maybe true",
+    "bobot": 0.645,
+    "abs_bobot": 0.645,
+    "arah": "positif"
+  },
+  {
+    "istilah": "shred",
+    "bobot": 0.639,
+    "abs_bobot": 0.639,
+    "arah": "positif"
+  },
+  {
+    "istilah": "wish someone",
+    "bobot": 0.627,
+    "abs_bobot": 0.627,
+    "arah": "positif"
+  },
+  {
+    "istilah": "dreading",
+    "bobot": -0.6616,
+    "abs_bobot": 0.6616,
+    "arah": "negatif"
+  },
+  {
+    "istilah": "not great",
+    "bobot": -0.6598,
+    "abs_bobot": 0.6598,
+    "arah": "negatif"
+  },
+  {
+    "istilah": "hell",
+    "bobot": -0.6152,
+    "abs_bobot": 0.6152,
+    "arah": "negatif"
+  },
+  {
+    "istilah": "mysticism",
+    "bobot": -0.6062,
+    "abs_bobot": 0.6062,
+    "arah": "negatif"
+  },
+  {
+    "istilah": "scrubs",
+    "bobot": -0.5812,
+    "abs_bobot": 0.5812,
+    "arah": "negatif"
+  },
+  {
+    "istilah": "poorest",
+    "bobot": -0.558,
+    "abs_bobot": 0.558,
+    "arah": "negatif"
+  },
+  {
+    "istilah": "woefully",
+    "bobot": -0.5491,
+    "abs_bobot": 0.5491,
+    "arah": "negatif"
+  },
+  {
+    "istilah": "don't appreciate",
+    "bobot": -0.5455,
+    "abs_bobot": 0.5455,
+    "arah": "negatif"
+  },
+  {
+    "istilah": "murdered",
+    "bobot": -0.5402,
+    "abs_bobot": 0.5402,
+    "arah": "negatif"
+  },
+  {
+    "istilah": "not good",
+    "bobot": -0.5366,
+    "abs_bobot": 0.5366,
+    "arah": "negatif"
+  },
+  {
+    "istilah": "rob",
+    "bobot": -0.5312,
+    "abs_bobot": 0.5312,
+    "arah": "negatif"
+  },
+  {
+    "istilah": "prosecute",
+    "bobot": -0.5312,
+    "abs_bobot": 0.5312,
+    "arah": "negatif"
+  },
+  {
+    "istilah": "wrong",
+    "bobot": -0.5277,
+    "abs_bobot": 0.5277,
+    "arah": "negatif"
+  },
+  {
+    "istilah": "but playing",
+    "bobot": -0.5259,
+    "abs_bobot": 0.5259,
+    "arah": "negatif"
+  },
+  {
+    "istilah": "not best",
+    "bobot": -0.5223,
+    "abs_bobot": 0.5223,
+    "arah": "negatif"
+  }
+]
