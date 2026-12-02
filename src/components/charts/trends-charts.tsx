@@ -52,17 +52,17 @@ export function YearlyTrendChart({
   }, [rows, metric]);
 
   const yDomain: [number, number] =
-    metric === "pct_positif" ? [45, 78] : [8, 30];
+    metric === "pct_positif" ? [48, 76] : [10, 28];
 
   return (
-    <div className="w-full h-[290px] min-w-0">
+    <div className="w-full h-[230px] min-w-0">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart
           data={chartData}
-          margin={{ top: 10, right: 12, left: -12, bottom: 4 }}
+          margin={{ top: 6, right: 10, left: -16, bottom: 2 }}
         >
           <CartesianGrid
-            strokeDasharray="3 3"
+            strokeDasharray="2 3"
             vertical={false}
             stroke="var(--chart-grid)"
           />
@@ -70,33 +70,42 @@ export function YearlyTrendChart({
             dataKey="year"
             tickLine={false}
             axisLine={{ stroke: "var(--border-subtle)" }}
-            tick={{ fill: "var(--chart-axis)", fontSize: 12 }}
+            tick={{
+              fill: "var(--chart-axis)",
+              fontSize: 11,
+              fontFamily: "var(--font-jetbrains)",
+            }}
           />
           <YAxis
             domain={yDomain}
             tickLine={false}
             axisLine={false}
-            tick={{ fill: "var(--chart-axis)", fontSize: 12 }}
+            tick={{
+              fill: "var(--chart-axis)",
+              fontSize: 11,
+              fontFamily: "var(--font-jetbrains)",
+            }}
             tickFormatter={(v: number) => `${v}%`}
           />
           <Tooltip
             contentStyle={{
               backgroundColor: "var(--chart-tooltip-bg)",
               borderColor: "var(--chart-tooltip-border)",
-              borderRadius: "8px",
-              fontSize: "12px",
+              borderRadius: "6px",
+              fontSize: "11px",
+              fontFamily: "var(--font-jetbrains)",
             }}
             labelStyle={{
               fontWeight: 600,
               color: "var(--text-primary)",
-              marginBottom: "4px",
+              marginBottom: "3px",
             }}
             labelFormatter={(label) => `Tahun ${label}`}
             formatter={(value: number, name: string, item) => {
               const sub = name as SubredditKey;
               const payload = item?.payload as YearPoint | undefined;
               const nVal = payload?.[`n_${sub}`];
-              const suffix = nVal ? ` (n = ${fmtInt(nVal)})` : "";
+              const suffix = nVal ? ` (n=${fmtInt(nVal)})` : "";
               return [
                 `${fmtPct(value, 2)}${suffix}`,
                 SUBREDDIT_META[sub]?.label ?? name,
@@ -109,8 +118,8 @@ export function YearlyTrendChart({
               type="monotone"
               dataKey={sub}
               stroke={SUBREDDIT_META[sub].colorVar}
-              strokeWidth={2.25}
-              dot={{ r: 3.5, strokeWidth: 1.5, fill: "var(--bg-surface)" }}
+              strokeWidth={2.2}
+              dot={{ r: 3, strokeWidth: 1.5, fill: "var(--bg-surface)" }}
               activeDot={{ r: 5 }}
               connectNulls={false}
               isAnimationActive={false}
@@ -124,24 +133,30 @@ export function YearlyTrendChart({
 
 interface RisingTermsChartProps {
   terms: IstilahNaikRow[];
+  selectedTerm: string;
+  onSelectTerm: (term: string) => void;
 }
 
-export function RisingTermsChart({ terms }: RisingTermsChartProps) {
+export function RisingTermsChart({
+  terms,
+  selectedTerm,
+  onSelectTerm,
+}: RisingTermsChartProps) {
   const ordered = React.useMemo(
     () => [...terms].sort((a, b) => b.log2_rasio - a.log2_rasio),
     [terms]
   );
 
   return (
-    <div className="w-full h-[420px] min-w-0">
+    <div className="w-full h-[380px] min-w-0">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={ordered}
           layout="vertical"
-          margin={{ top: 4, right: 24, left: 16, bottom: 4 }}
+          margin={{ top: 2, right: 16, left: 6, bottom: 2 }}
         >
           <CartesianGrid
-            strokeDasharray="3 3"
+            strokeDasharray="2 3"
             horizontal={false}
             stroke="var(--chart-grid)"
           />
@@ -151,53 +166,68 @@ export function RisingTermsChart({ terms }: RisingTermsChartProps) {
             ticks={[0, 2, 4, 6, 8, 10]}
             tickLine={false}
             axisLine={{ stroke: "var(--border-subtle)" }}
-            tick={{ fill: "var(--chart-axis)", fontSize: 12 }}
-            tickFormatter={(v: number) => `${v}`}
+            tick={{
+              fill: "var(--chart-axis)",
+              fontSize: 11,
+              fontFamily: "var(--font-jetbrains)",
+            }}
           />
           <YAxis
             type="category"
             dataKey="istilah"
             interval={0}
-            width={96}
+            width={92}
             tickLine={false}
             axisLine={false}
             tick={{
               fill: "var(--text-primary)",
-              fontSize: 12,
-              fontFamily: "var(--font-plex-mono)",
+              fontSize: 11,
+              fontFamily: "var(--font-jetbrains)",
             }}
           />
           <Tooltip
-            cursor={{ fill: "var(--bg-subtle)", opacity: 0.7 }}
+            cursor={{ fill: "var(--bg-hover)", opacity: 0.55 }}
             contentStyle={{
               backgroundColor: "var(--chart-tooltip-bg)",
               borderColor: "var(--chart-tooltip-border)",
-              borderRadius: "8px",
-              fontSize: "12px",
+              borderRadius: "6px",
+              fontSize: "11px",
+              fontFamily: "var(--font-jetbrains)",
             }}
             formatter={(value: number, _name: string, item) => {
               const row = item?.payload as IstilahNaikRow | undefined;
               const detail = row
-                ? ` (${fmtInt(row.df_awal)} -> ${fmtInt(row.df_akhir)} kom · ${fmtInt(row.n_post_akhir)} post)`
+                ? ` (${fmtInt(row.df_awal)}→${fmtInt(row.df_akhir)} kom · ${fmtInt(row.n_post_akhir)} post)`
                 : "";
-              return [`${fmtDec(value, 3)}${detail}`, "log2 rasio"];
+              return [`+${fmtDec(value, 3)}${detail}`, "log2 rasio"];
             }}
           />
           <Bar
             dataKey="log2_rasio"
-            radius={[0, 4, 4, 0]}
-            barSize={18}
+            radius={[0, 3, 3, 0]}
+            barSize={16}
             isAnimationActive={false}
+            onClick={(entry) => {
+              const name = (entry as unknown as { istilah?: string })?.istilah;
+              if (name) onSelectTerm(name);
+            }}
+            className="cursor-pointer"
           >
             {ordered.map((entry) => {
+              const isSelected = entry.istilah === selectedTerm;
               const isConcentrated = entry.porsi_post_terbesar >= 0.35;
               return (
                 <Cell
                   key={entry.istilah}
                   fill={
-                    isConcentrated
-                      ? "var(--series-ml)"
-                      : "var(--accent-solid)"
+                    isSelected
+                      ? "var(--verified-solid)"
+                      : isConcentrated
+                        ? "var(--series-ml)"
+                        : "var(--accent-solid)"
+                  }
+                  opacity={
+                    selectedTerm && !isSelected ? 0.65 : 1
                   }
                 />
               );

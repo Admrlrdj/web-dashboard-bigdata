@@ -17,12 +17,12 @@ export function EmptyState({
   return (
     <div
       role="status"
-      className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-subtle)]/60 p-6"
+      className="flex flex-col items-start gap-2.5 rounded-lg border border-dashed border-[var(--border-strong)] bg-[var(--bg-subtle)]/70 p-5"
     >
-      <p className="font-editorial text-lg font-semibold text-[var(--text-primary)]">
+      <p className="text-sm font-semibold text-[var(--text-primary)]">
         {title}
       </p>
-      <p className="text-sm text-[var(--text-secondary)] max-w-[60ch] text-pretty">
+      <p className="text-xs text-[var(--text-secondary)] max-w-[60ch] text-pretty">
         {description}
       </p>
       {actionLabel && onAction ? (
@@ -43,13 +43,13 @@ export function LoadingState({ label }: LoadingStateProps) {
     <div
       role="status"
       aria-live="polite"
-      className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 space-y-4"
+      className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-3"
     >
-      <p className="text-sm font-medium text-[var(--text-secondary)]">{label}</p>
-      <div className="space-y-2.5" aria-hidden="true">
-        <div className="h-3 w-3/4 rounded bg-[var(--bg-subtle)]" />
-        <div className="h-3 w-1/2 rounded bg-[var(--bg-subtle)]" />
-        <div className="h-28 w-full rounded-lg bg-[var(--bg-subtle)]" />
+      <p className="font-mono text-xs text-[var(--text-secondary)]">{label}</p>
+      <div className="space-y-2" aria-hidden="true">
+        <div className="h-2.5 w-3/4 rounded bg-[var(--bg-subtle)]" />
+        <div className="h-2.5 w-1/2 rounded bg-[var(--bg-subtle)]" />
+        <div className="h-24 w-full rounded bg-[var(--bg-subtle)]" />
       </div>
     </div>
   );

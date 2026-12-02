@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { FigureHeader } from "@/components/ui/figure-header";
 import { EmptyState, LoadingState } from "@/components/ui/empty-state";
 import { ModalDialog } from "@/components/ui/dialog";
+import { RadialValidationGauge } from "@/components/charts/overview-charts";
 import {
   fmtDec,
   fmtInt,
@@ -38,7 +39,7 @@ type SortField =
   | "nAnalyzed"
   | "compound"
   | "year";
-type SentimentFilter = "all" | "positif" | "netral" | "negatif" | "tanpa_komentar";
+type QuickFilter = "all" | "controversial" | "high_engagement" | "positif" | "netral";
 
 const PAGE_SIZE = 25;
 
@@ -57,20 +58,33 @@ function SentimentBadge({
 }
 
 export function ExplorerView() {
-  const { subreddits, yearMin, yearMax, resetFilters } = useGlobalFilters();
+  const {
+    subreddits,
+    yearMin,
+    yearMax,
+    explorerQuery,
+    setExplorerQuery,
+    resetFilters,
+  } = useGlobalFilters();
 
   const [posts, setPosts] = React.useState<PostSentimenItem[] | null>(null);
   const [loadError, setLoadError] = React.useState<string | null>(null);
 
-  const [searchQuery, setSearchQuery] = React.useState("");
+  const [searchQuery, setSearchQuery] = React.useState(explorerQuery);
   const deferredQuery = React.useDeferredValue(searchQuery.trim().toLowerCase());
-  const [sentimentFilter, setSentimentFilter] =
-    React.useState<SentimentFilter>("all");
+  const [quickFilter, setQuickFilter] = React.useState<QuickFilter>("all");
   const [sortField, setSortField] = React.useState<SortField>("score");
   const [sortDir, setSortDir] = React.useState<"desc" | "asc">("desc");
   const [page, setPage] = React.useState(1);
   const [selectedPost, setSelectedPost] =
     React.useState<PostSentimenItem | null>(null);
+
+  // Sync handoff search query from Command Palette, Overview Inspector, or Trends
+  React.useEffect(() => {
+    if (explorerQuery) {
+      setSearchQuery(explorerQuery);
+    }
+  }, [explorerQuery]);
 
   React.useEffect(() => {
     let active = true;
@@ -86,10 +100,9 @@ export function ExplorerView() {
     };
   }, []);
 
-  // Reset pagination whenever filters or sort change
   React.useEffect(() => {
     setPage(1);
-  }, [subreddits, yearMin, yearMax, deferredQuery, sentimentFilter, sortField, sortDir]);
+  }, [subreddits, yearMin, yearMax, deferredQuery, quickFilter, sortField, sortDir]);
 
   const filteredPosts = React.useMemo(() => {
     if (!posts) return [];
@@ -97,7 +110,17 @@ export function ExplorerView() {
     for (const p of posts) {
       if (!subreddits.includes(p.sub)) continue;
       if (p.year < yearMin || p.year > yearMax) continue;
-      if (sentimentFilter !== "all" && p.dominant !== sentimentFilter) continue;
+      if (quickFilter === "controversial") {
+        const isControversial =
+          p.dominant === "negatif" || p.upvoteRatio < 0.85;
+        if (!isControversial) continue;
+      } else if (quickFilter === "high_engagement") {
+        if (p.score < 1000) continue;
+      } else if (quickFilter === "positif") {
+        if (p.dominant !== "positif") continue;
+      } else if (quickFilter === "netral") {
+        if (p.dominant !== "netral") continue;
+      }
       if (deferredQuery && !p.title.toLowerCase().includes(deferredQuery)) {
         continue;
       }
@@ -116,7 +139,7 @@ export function ExplorerView() {
     subreddits,
     yearMin,
     yearMax,
-    sentimentFilter,
+    quickFilter,
     deferredQuery,
     sortField,
     sortDir,
@@ -203,185 +226,179 @@ export function ExplorerView() {
 
   const renderSortIcon = (field: SortField) => {
     if (sortField !== field) {
-      return <ArrowUpDown className="h-3.5 w-3.5 opacity-50" aria-hidden="true" />;
+      return <ArrowUpDown className="h-3 w-3 opacity-50" aria-hidden="true" />;
     }
     return sortDir === "desc" ? (
-      <ArrowDown className="h-3.5 w-3.5 text-[var(--accent-solid)]" aria-hidden="true" />
+      <ArrowDown className="h-3 w-3 text-[var(--accent-text)]" aria-hidden="true" />
     ) : (
-      <ArrowUp className="h-3.5 w-3.5 text-[var(--accent-solid)]" aria-hidden="true" />
+      <ArrowUp className="h-3 w-3 text-[var(--accent-text)]" aria-hidden="true" />
     );
   };
 
   const resetAllLocalAndGlobal = () => {
     setSearchQuery("");
-    setSentimentFilter("all");
+    setExplorerQuery("");
+    setQuickFilter("all");
     resetFilters();
   };
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <section className="space-y-2 border-b border-[var(--border-subtle)] pb-6">
-        <div className="space-y-1.5 max-w-3xl">
-          <h1 className="font-editorial text-2xl sm:text-3xl font-semibold tracking-[-0.015em] leading-[1.2]">
-            Eksplorasi 2.987 Unggahan dan Validasi Manual 300 Komentar
+    <div className="space-y-3.5">
+      {/* Compact Command Header */}
+      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-lg sm:text-xl font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-tight">
+            Post Explorer (2.987 Unggahan) &amp; Validasi Manual 300 Komentar
           </h1>
-          <p className="text-sm sm:text-[15px] text-[var(--text-secondary)] text-pretty">
-            Audit kesepakatan VADER dan LinearSVC terhadap anotator manusia (sampel acak berstrata seed 42), diikuti penelusuran interaktif seluruh 2.987 unggahan lapisan gold.
+          <p className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
+            GOLD_POST_TABLE · BLIND_ANNOTATION_SEED42 · baris padat ~42px dengan inline sentiment bar
           </p>
         </div>
-      </section>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={exportCsv}
+          disabled={filteredPosts.length === 0}
+          className="shrink-0"
+        >
+          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Export CSV ({fmtInt(filteredPosts.length)})</span>
+        </Button>
+      </div>
 
-      {/* Section 1: Manual Validation 300-Comment Audit Panel */}
+      {/* Compact Manual Validation 300-Comment Bento Panel */}
       <section id="validasi-manual" aria-label="Ringkasan validasi manual 300 komentar">
-        <Card className="p-5 sm:p-6">
+        <Card className="p-3.5 sm:p-4">
           <FigureHeader
-            code="Tab. 5.1"
-            title="Validasi Manual Anotasi Buta (300 Komentar Sampel Uji Seed 42)"
-            subtitle="100 komentar per label VADER (positif, netral, negatif) dianotasi tanpa melihat label otomatis. Hasil menegaskan bahwa VADER cenderung memberi label positif pada diskusi teknis yang dinilai netral oleh manusia."
-            actions={<Badge tone="warning">Kesepakatan Rendah · &kappa; = 0,275</Badge>}
+            code="VAL_300"
+            title="Audit Validasi Manual Anotasi Buta (300 Sampel Uji Seed 42)"
+            subtitle="100 komentar per label VADER. Kesepakatan VADER vs manusia rendah (51,7%; κ = 0,275) karena banyak komentar teknis netral dilabeli positif."
+            actions={<Badge tone="warning">KAPPA 0,275</Badge>}
           />
 
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-            {/* Key Validation KPIs (5/12) */}
-            <div className="xl:col-span-5 space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 p-3.5 space-y-1">
-                  <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">
-                    Akurasi VADER (3 Kelas)
-                  </p>
-                  <p className="font-mono text-2xl font-semibold tabular-nums">
-                    {fmtPct(validasiData.akurasi_vader_vs_manual_3kelas * 100, 1)}
-                  </p>
-                  <p className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
-                    {validasiData.cocok_3kelas}/{validasiData.total} · SK 95%{" "}
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-center">
+            {/* Radial Gauge + Compact Stat Cells (5 cols) */}
+            <div className="xl:col-span-5 flex flex-col sm:flex-row items-center gap-3.5">
+              <RadialValidationGauge
+                accuracyPct={validasiData.akurasi_vader_vs_manual_3kelas * 100}
+                kappa={validasiData.kappa_vader_vs_manual_3kelas}
+                matched={validasiData.cocok_3kelas}
+                total={validasiData.total}
+              />
+              <div className="flex-1 w-full grid grid-cols-2 gap-2 font-mono text-[11px] tabular-nums">
+                <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2">
+                  <p className="text-[10px] text-[var(--text-muted)]">SK 95% AKURASI</p>
+                  <p className="font-semibold mt-0.5">
                     {fmtPct(validasiData.akurasi_3kelas_ci95[0] * 100, 1)}-
                     {fmtPct(validasiData.akurasi_3kelas_ci95[1] * 100, 1)}
                   </p>
                 </div>
-
-                <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 p-3.5 space-y-1">
-                  <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">
-                    Cohen&apos;s Kappa (3 Kelas)
-                  </p>
-                  <p className="font-mono text-2xl font-semibold tabular-nums">
-                    {fmtDec(validasiData.kappa_vader_vs_manual_3kelas, 3)}
-                  </p>
-                  <p className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
-                    SK 95% {fmtDec(validasiData.kappa_3kelas_ci95[0], 3)}-
+                <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2">
+                  <p className="text-[10px] text-[var(--text-muted)]">SK 95% KAPPA</p>
+                  <p className="font-semibold mt-0.5">
+                    {fmtDec(validasiData.kappa_3kelas_ci95[0], 3)}-
                     {fmtDec(validasiData.kappa_3kelas_ci95[1], 3)}
                   </p>
                 </div>
-
-                <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 p-3.5 space-y-1">
-                  <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">
-                    Biner Non-Netral (n={validasiData.n_biner})
-                  </p>
-                  <p className="font-mono text-lg font-semibold tabular-nums">
+                <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2">
+                  <p className="text-[10px] text-[var(--text-muted)]">BINER (n=144)</p>
+                  <p className="font-semibold text-[var(--accent-text)] mt-0.5">
                     SVM {fmtPct(validasiData.akurasi_svm_vs_manual_biner * 100, 1)}
                   </p>
-                  <p className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
-                    vs VADER {fmtPct(validasiData.akurasi_vader_vs_manual_biner * 100, 1)} (&kappa;{" "}
-                    {fmtDec(validasiData.kappa_svm_vs_manual_biner, 3)} vs{" "}
-                    {fmtDec(validasiData.kappa_vader_vs_manual_biner, 3)})
+                  <p className="text-[10px] text-[var(--text-muted)]">
+                    VADER {fmtPct(validasiData.akurasi_vader_vs_manual_biner * 100, 1)}
                   </p>
                 </div>
-
-                <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 p-3.5 space-y-1">
-                  <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--text-muted)]">
-                    Est. Populasi Manusia
+                <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2">
+                  <p className="text-[10px] text-[var(--text-muted)]">EST. MANUSIA</p>
+                  <p className="font-semibold mt-0.5">
+                    33,8 / 35,3 / 30,9%
                   </p>
-                  <p className="font-mono text-sm font-semibold tabular-nums">
-                    {fmtPct(validasiData.estimasi_populasi_manual.positif * 100, 1)} /{" "}
-                    {fmtPct(validasiData.estimasi_populasi_manual.netral * 100, 1)} /{" "}
-                    {fmtPct(validasiData.estimasi_populasi_manual.negatif * 100, 1)}
-                  </p>
-                  <p className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
-                    Pos / Net / Neg (est. akurasi VADER{" "}
-                    {fmtPct(validasiData.estimasi_akurasi_vader_populasi * 100, 1)})
+                  <p className="text-[10px] text-[var(--text-muted)]">
+                    Pos / Net / Neg
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* 3x3 Agreement Confusion Matrix (7/12) */}
-            <div className="xl:col-span-7 overflow-x-auto -mx-5 sm:mx-0">
-              <div className="inline-block min-w-full align-middle px-5 sm:px-0">
-                <table className="w-full border-collapse text-xs sm:text-sm text-start">
+            {/* 3x3 Agreement Matrix (7 cols) */}
+            <div className="xl:col-span-7 overflow-x-auto -mx-3.5 sm:mx-0">
+              <div className="inline-block min-w-full align-middle px-3.5 sm:px-0">
+                <table className="w-full border-collapse text-xs text-start">
                   <thead>
-                    <tr className="border-b border-[var(--border-strong)]/40 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)]">
-                      <th scope="col" className="py-2.5 pe-3 text-start">
+                    <tr className="border-b border-[var(--border-strong)]/40 font-mono text-[10px] font-semibold uppercase text-[var(--text-muted)]">
+                      <th scope="col" className="py-1.5 pe-2 text-start">
                         Manual \ VADER
                       </th>
-                      <th scope="col" className="py-2.5 px-3 text-end">
-                        VADER Positif
+                      <th scope="col" className="py-1.5 px-2 text-end">
+                        VADER Pos
                       </th>
-                      <th scope="col" className="py-2.5 px-3 text-end">
-                        VADER Netral
+                      <th scope="col" className="py-1.5 px-2 text-end">
+                        VADER Net
                       </th>
-                      <th scope="col" className="py-2.5 px-3 text-end">
-                        VADER Negatif
+                      <th scope="col" className="py-1.5 px-2 text-end">
+                        VADER Neg
                       </th>
-                      <th scope="col" className="py-2.5 ps-3 text-end">
-                        Total Manual
+                      <th scope="col" className="py-1.5 ps-2 text-end">
+                        Total
                       </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-subtle)] font-mono tabular-nums">
                     {validasiData.confusion_matrix.map((row) => (
                       <tr key={row.label_manual}>
-                        <td className="py-3 pe-3 font-sans font-semibold capitalize text-[var(--text-primary)]">
+                        <td className="py-1.5 pe-2 font-sans font-semibold capitalize text-[var(--text-primary)]">
                           Manual {row.label_manual}
                         </td>
                         <td
-                          className={`py-3 px-3 text-end ${
+                          className={`py-1.5 px-2 text-end ${
                             row.label_manual === "positif"
-                              ? "font-semibold bg-[var(--sentiment-pos-soft)] text-[var(--sentiment-pos-text)]"
+                              ? "font-bold bg-[var(--sentiment-pos-soft)] text-[var(--sentiment-pos-text)]"
                               : "text-[var(--text-secondary)]"
                           }`}
                         >
                           {row.vader_positif}
                         </td>
                         <td
-                          className={`py-3 px-3 text-end ${
+                          className={`py-1.5 px-2 text-end ${
                             row.label_manual === "netral"
-                              ? "font-semibold bg-[var(--sentiment-pos-soft)] text-[var(--sentiment-pos-text)]"
+                              ? "font-bold bg-[var(--sentiment-pos-soft)] text-[var(--sentiment-pos-text)]"
                               : "text-[var(--text-secondary)]"
                           }`}
                         >
                           {row.vader_netral}
                         </td>
                         <td
-                          className={`py-3 px-3 text-end ${
+                          className={`py-1.5 px-2 text-end ${
                             row.label_manual === "negatif"
-                              ? "font-semibold bg-[var(--sentiment-pos-soft)] text-[var(--sentiment-pos-text)]"
+                              ? "font-bold bg-[var(--sentiment-pos-soft)] text-[var(--sentiment-pos-text)]"
                               : "text-[var(--text-secondary)]"
                           }`}
                         >
                           {row.vader_negatif}
                         </td>
-                        <td className="py-3 ps-3 text-end font-semibold text-[var(--text-primary)]">
+                        <td className="py-1.5 ps-2 text-end font-semibold text-[var(--text-primary)]">
                           {row.total_manual}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                   <tfoot>
-                    <tr className="border-t-2 border-[var(--border-strong)]/40 bg-[var(--bg-subtle)]/55 font-mono text-xs tabular-nums">
-                      <td className="py-2.5 pe-3 font-sans font-semibold">
+                    <tr className="border-t border-[var(--border-strong)]/40 bg-[var(--bg-subtle)]/70 font-mono text-[11px] tabular-nums">
+                      <td className="py-1.5 pe-2 font-sans font-semibold">
                         Precision VADER
                       </td>
-                      <td className="py-2.5 px-3 text-end font-semibold">
+                      <td className="py-1.5 px-2 text-end font-semibold">
                         {fmtPct(validasiData.precision_vader.positif * 100, 1)}
                       </td>
-                      <td className="py-2.5 px-3 text-end font-semibold">
+                      <td className="py-1.5 px-2 text-end font-semibold">
                         {fmtPct(validasiData.precision_vader.netral * 100, 1)}
                       </td>
-                      <td className="py-2.5 px-3 text-end font-semibold">
+                      <td className="py-1.5 px-2 text-end font-semibold">
                         {fmtPct(validasiData.precision_vader.negatif * 100, 1)}
                       </td>
-                      <td className="py-2.5 ps-3 text-end font-semibold">
-                        n = 300
+                      <td className="py-1.5 ps-2 text-end font-semibold">
+                        n=300
                       </td>
                     </tr>
                   </tfoot>
@@ -392,84 +409,75 @@ export function ExplorerView() {
         </Card>
       </section>
 
-      {/* Section 2: Interactive 2.987 Post Explorer */}
+      {/* Dense ~42px Post Explorer Table */}
       <section aria-label="Tabel eksplorasi unggahan Reddit">
-        <Card className="p-5 sm:p-6">
-          <FigureHeader
-            code="Tab. 5.2"
-            title="Penjelajah Data Unggahan Reddit (Lapisan Gold)"
-            subtitle="Cari judul, saring sentimen dominan, urutkan metrik engagement, dan klik baris untuk melihat rincian lengkap beserta tautan unggahan asli."
-            actions={
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={exportCsv}
-                disabled={filteredPosts.length === 0}
-              >
-                <Download className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                <span>Unduh CSV ({fmtInt(filteredPosts.length)})</span>
-              </Button>
-            }
-          />
-
-          {/* Local Filter Toolbar */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 mb-5 items-end">
-            <div className="md:col-span-6 space-y-1">
-              <label
-                htmlFor="post-search"
-                className="block text-xs font-medium text-[var(--text-secondary)]"
-              >
+        <Card className="p-3.5 sm:p-4 space-y-3">
+          {/* Compact Search + Quick-Filter Chips Toolbar */}
+          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="relative flex-1 max-w-md">
+              <label htmlFor="post-search" className="sr-only">
                 Cari judul unggahan
               </label>
-              <div className="relative">
-                <Search
-                  className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-muted)]"
-                  aria-hidden="true"
-                />
-                <input
-                  id="post-search"
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Contoh: ChatGPT, Stable Diffusion, GPT-4, career"
-                  className="w-full min-h-10 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] ps-9 pe-3 text-base sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
-                />
+              <Search
+                className="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-muted)]"
+                aria-hidden="true"
+              />
+              <input
+                id="post-search"
+                type="search"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  if (!e.target.value) setExplorerQuery("");
+                }}
+                placeholder="Filter judul: ChatGPT, Diffusion, GPT-4, career..."
+                className="w-full min-h-9 rounded-md border border-[var(--border-strong)] bg-[var(--bg-subtle)] ps-8 pe-3 text-base sm:text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <div
+                className="inline-flex flex-wrap items-center gap-1"
+                role="group"
+                aria-label="Filter cepat unggahan"
+              >
+                {(
+                  [
+                    { id: "all", label: "Semua" },
+                    { id: "controversial", label: "Kontroversial / Negatif" },
+                    { id: "high_engagement", label: "High Engagement (>=1k)" },
+                    { id: "positif", label: "Positif" },
+                    { id: "netral", label: "Netral" },
+                  ] as { id: QuickFilter; label: string }[]
+                ).map((chip) => {
+                  const active = quickFilter === chip.id;
+                  return (
+                    <button
+                      key={chip.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setQuickFilter(chip.id)}
+                      className={
+                        active
+                          ? "rounded-md bg-[var(--accent-solid)] px-2.5 min-h-8 text-[11px] font-semibold text-[var(--accent-fg)]"
+                          : "rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 min-h-8 text-[11px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                      }
+                    >
+                      {chip.label}
+                    </button>
+                  );
+                })}
               </div>
-            </div>
 
-            <div className="md:col-span-4 space-y-1">
-              <label
-                htmlFor="sentiment-filter"
-                className="block text-xs font-medium text-[var(--text-secondary)]"
-              >
-                Sentimen dominan komentar
-              </label>
-              <select
-                id="sentiment-filter"
-                value={sentimentFilter}
-                onChange={(e) =>
-                  setSentimentFilter(e.target.value as SentimentFilter)
-                }
-                className="w-full min-h-10 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-base sm:text-sm text-[var(--text-primary)]"
-              >
-                <option value="all">Semua sentimen dominan</option>
-                <option value="positif">Positif</option>
-                <option value="netral">Netral</option>
-                <option value="negatif">Negatif</option>
-                <option value="tanpa_komentar">Tanpa komentar silver</option>
-              </select>
-            </div>
-
-            <div className="md:col-span-2 flex items-center md:justify-end">
-              <p
+              <span
                 role="status"
                 aria-live="polite"
-                className="text-xs font-mono tabular-nums text-[var(--text-muted)] py-2"
+                className="font-mono text-[11px] tabular-nums text-[var(--text-muted)] ms-1"
               >
                 {posts
                   ? `${fmtInt(filteredPosts.length)} / ${fmtInt(posts.length)} post`
                   : "Memuat..."}
-              </p>
+              </span>
             </div>
           </div>
 
@@ -479,22 +487,22 @@ export function ExplorerView() {
               description={loadError}
             />
           ) : !posts ? (
-            <LoadingState label="Memuat seluruh 2.987 unggahan lapisan gold..." />
+            <LoadingState label="Memuat 2.987 unggahan lapisan gold..." />
           ) : filteredPosts.length === 0 ? (
             <EmptyState
               title={`Tidak ada unggahan yang cocok${deferredQuery ? ` untuk "${searchQuery}"` : ""}`}
-              description="Kombinasi kata kunci, subreddit global, rentang tahun, dan filter sentimen dominan tidak menghasilkan unggahan."
+              description="Kombinasi kata kunci, filter cepat, dan filter global subreddit/tahun tidak menghasilkan unggahan."
               actionLabel="Reset semua filter"
               onAction={resetAllLocalAndGlobal}
             />
           ) : (
             <>
-              <div className="overflow-x-auto -mx-5 sm:mx-0">
-                <div className="inline-block min-w-full align-middle px-5 sm:px-0">
-                  <table className="w-full border-collapse text-xs sm:text-sm text-start">
+              <div className="overflow-x-auto -mx-3.5 sm:mx-0">
+                <div className="inline-block min-w-full align-middle px-3.5 sm:px-0">
+                  <table className="w-full border-collapse text-xs text-start">
                     <thead>
-                      <tr className="border-b border-[var(--border-strong)]/40 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)]">
-                        <th scope="col" className="py-2.5 pe-3 text-start min-w-[260px]">
+                      <tr className="border-b border-[var(--border-strong)]/40 font-mono text-[10px] font-semibold uppercase tracking-[0.04em] text-[var(--text-muted)]">
+                        <th scope="col" className="py-2 pe-2 text-start min-w-[260px]">
                           Judul Unggahan &amp; Subreddit
                         </th>
                         <th
@@ -506,14 +514,14 @@ export function ExplorerView() {
                                 : "descending"
                               : "none"
                           }
-                          className="py-2.5 px-2 text-end"
+                          className="py-2 px-2 text-end"
                         >
                           <button
                             type="button"
                             onClick={() => toggleSort("year")}
                             className="inline-flex items-center gap-1 hover:text-[var(--text-primary)]"
                           >
-                            <span>Tahun</span>
+                            <span>Thn</span>
                             {renderSortIcon("year")}
                           </button>
                         </th>
@@ -526,7 +534,7 @@ export function ExplorerView() {
                                 : "descending"
                               : "none"
                           }
-                          className="py-2.5 px-2 text-end"
+                          className="py-2 px-2 text-end"
                         >
                           <button
                             type="button"
@@ -546,7 +554,7 @@ export function ExplorerView() {
                                 : "descending"
                               : "none"
                           }
-                          className="py-2.5 px-2 text-end"
+                          className="py-2 px-2 text-end"
                         >
                           <button
                             type="button"
@@ -566,14 +574,14 @@ export function ExplorerView() {
                                 : "descending"
                               : "none"
                           }
-                          className="py-2.5 px-2 text-end"
+                          className="py-2 px-2 text-end"
                         >
                           <button
                             type="button"
                             onClick={() => toggleSort("nAnalyzed")}
                             className="inline-flex items-center gap-1 hover:text-[var(--text-primary)]"
                           >
-                            <span>Kom. Silver</span>
+                            <span>Silver</span>
                             {renderSortIcon("nAnalyzed")}
                           </button>
                         </th>
@@ -586,22 +594,19 @@ export function ExplorerView() {
                                 : "descending"
                               : "none"
                           }
-                          className="py-2.5 px-2 text-end"
+                          className="py-2 px-2 text-start min-w-[130px]"
                         >
                           <button
                             type="button"
                             onClick={() => toggleSort("compound")}
                             className="inline-flex items-center gap-1 hover:text-[var(--text-primary)]"
                           >
-                            <span>Compound</span>
+                            <span>Sentimen Bar / Cmp</span>
                             {renderSortIcon("compound")}
                           </button>
                         </th>
-                        <th scope="col" className="py-2.5 px-2 text-start">
-                          Dominan
-                        </th>
-                        <th scope="col" className="py-2.5 ps-2 text-end">
-                          Rincian
+                        <th scope="col" className="py-2 ps-2 text-end">
+                          Aksi
                         </th>
                       </tr>
                     </thead>
@@ -611,56 +616,78 @@ export function ExplorerView() {
                         return (
                           <tr
                             key={post.id}
-                            className="hover:bg-[var(--bg-subtle)]/60 transition-colors duration-150"
+                            className="h-[42px] hover:bg-[var(--bg-hover)]/65 transition-colors duration-100"
                           >
-                            <td className="py-3 pe-3 max-w-[380px]">
-                              <p className="font-medium text-[var(--text-primary)] line-clamp-2 leading-snug">
-                                {post.title}
-                              </p>
-                              <div className="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-[var(--text-muted)]">
-                                <span className="inline-flex items-center gap-1">
-                                  <span
-                                    className="h-2 w-2 rounded-[2px]"
-                                    style={{ backgroundColor: subMeta.colorVar }}
-                                    aria-hidden="true"
-                                  />
-                                  <span>{subMeta.label}</span>
-                                </span>
-                                {post.flair ? (
-                                  <span>· {post.flair}</span>
-                                ) : null}
+                            <td className="py-1.5 pe-2 max-w-[380px]">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span
+                                  aria-hidden="true"
+                                  className="h-2 w-2 rounded-[2px] shrink-0"
+                                  style={{ backgroundColor: subMeta.colorVar }}
+                                />
+                                <p className="font-medium text-[var(--text-primary)] truncate">
+                                  {post.title}
+                                </p>
                               </div>
+                              <p className="font-mono text-[10px] text-[var(--text-muted)] ps-4 truncate">
+                                {subMeta.label}
+                                {post.flair ? ` · ${post.flair}` : ""}
+                              </p>
                             </td>
-                            <td className="py-3 px-2 text-end font-mono tabular-nums text-[var(--text-secondary)]">
+                            <td className="py-1.5 px-2 text-end font-mono tabular-nums text-[var(--text-secondary)]">
                               {post.year}
                             </td>
-                            <td className="py-3 px-2 text-end font-mono font-semibold tabular-nums">
+                            <td className="py-1.5 px-2 text-end font-mono font-semibold tabular-nums">
                               {fmtInt(post.score)}
                             </td>
-                            <td className="py-3 px-2 text-end font-mono tabular-nums text-[var(--text-secondary)]">
+                            <td className="py-1.5 px-2 text-end font-mono tabular-nums text-[var(--text-secondary)]">
                               {fmtPct(post.upvoteRatio * 100, 0)}
                             </td>
-                            <td className="py-3 px-2 text-end font-mono tabular-nums">
-                              <span>{fmtInt(post.nAnalyzed)}</span>
-                              <span className="block text-[10px] text-[var(--text-muted)]">
-                                / {fmtInt(post.comments)} tot
-                              </span>
+                            <td className="py-1.5 px-2 text-end font-mono tabular-nums">
+                              {fmtInt(post.nAnalyzed)}
                             </td>
-                            <td className="py-3 px-2 text-end font-mono tabular-nums">
-                              {post.compound !== null
-                                ? fmtSignedDec(post.compound, 3)
-                                : "–"}
+                            <td className="py-1.5 px-2">
+                              {post.nAnalyzed > 0 ? (
+                                <div className="flex items-center gap-2">
+                                  <div
+                                    className="flex h-2 w-16 overflow-hidden rounded-sm bg-[var(--bg-subtle)] shrink-0"
+                                    aria-hidden="true"
+                                  >
+                                    <div
+                                      style={{
+                                        width: `${post.pctPos ?? 0}%`,
+                                        backgroundColor: "var(--sentiment-pos)",
+                                      }}
+                                    />
+                                    <div
+                                      style={{
+                                        width: `${post.pctNeu ?? 0}%`,
+                                        backgroundColor: "var(--sentiment-neu)",
+                                      }}
+                                    />
+                                    <div
+                                      style={{
+                                        width: `${post.pctNeg ?? 0}%`,
+                                        backgroundColor: "var(--sentiment-neg)",
+                                      }}
+                                    />
+                                  </div>
+                                  <span className="font-mono text-[11px] tabular-nums text-[var(--text-secondary)]">
+                                    {fmtSignedDec(post.compound, 2)}
+                                  </span>
+                                </div>
+                              ) : (
+                                <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                                  tanpa silver
+                                </span>
+                              )}
                             </td>
-                            <td className="py-3 px-2">
-                              <SentimentBadge sentiment={post.dominant} />
-                            </td>
-                            <td className="py-3 ps-2 text-end">
+                            <td className="py-1.5 ps-2 text-end">
                               <Button
                                 variant="ghost"
-                                size="sm"
+                                size="xs"
                                 onClick={() => setSelectedPost(post)}
                                 aria-label={`Lihat rincian unggahan ${post.title}`}
-                                className="min-h-8 px-2.5 text-xs"
                               >
                                 Detail
                               </Button>
@@ -673,32 +700,31 @@ export function ExplorerView() {
                 </div>
               </div>
 
-              {/* Pagination Controls */}
-              <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-[var(--border-subtle)] pt-4">
-                <p className="text-xs font-mono tabular-nums text-[var(--text-muted)]">
-                  Menampilkan {fmtInt((safePage - 1) * PAGE_SIZE + 1)}-
+              {/* Compact Pagination */}
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-t border-[var(--border-subtle)] pt-3">
+                <p className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+                  Baris {fmtInt((safePage - 1) * PAGE_SIZE + 1)}-
                   {fmtInt(Math.min(safePage * PAGE_SIZE, filteredPosts.length))}{" "}
-                  dari {fmtInt(filteredPosts.length)} unggahan (Halaman{" "}
-                  {safePage} / {totalPages})
+                  dari {fmtInt(filteredPosts.length)} · Halaman {safePage} / {totalPages}
                 </p>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <Button
                     variant="secondary"
-                    size="sm"
+                    size="xs"
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={safePage <= 1}
                   >
-                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                    <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Sebelumnya</span>
                   </Button>
                   <Button
                     variant="secondary"
-                    size="sm"
+                    size="xs"
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                     disabled={safePage >= totalPages}
                   >
                     <span>Berikutnya</span>
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Button>
                 </div>
               </div>
@@ -707,49 +733,41 @@ export function ExplorerView() {
         </Card>
       </section>
 
-      {/* Post Detail Modal (Provides full text access for truncated titles) */}
+      {/* Post Detail Modal */}
       <ModalDialog
         open={selectedPost !== null}
         onClose={() => setSelectedPost(null)}
         title={selectedPost?.title ?? ""}
         subtitle={
           selectedPost
-            ? `${SUBREDDIT_META[selectedPost.sub].label} · ID ${selectedPost.id} · Dipublikasikan ${selectedPost.date}${selectedPost.flair ? ` · Flair: ${selectedPost.flair}` : ""}`
+            ? `${SUBREDDIT_META[selectedPost.sub].label} · ID ${selectedPost.id} · ${selectedPost.date}${selectedPost.flair ? ` · ${selectedPost.flair}` : ""}`
             : undefined
         }
       >
         {selectedPost ? (
           <>
-            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono tabular-nums">
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 p-3">
-                <dt className="font-sans text-[11px] text-[var(--text-muted)]">
-                  Score
-                </dt>
-                <dd className="text-lg font-semibold mt-0.5">
+            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono tabular-nums">
+              <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2.5">
+                <dt className="text-[10px] text-[var(--text-muted)]">SCORE</dt>
+                <dd className="text-base font-bold mt-0.5">
                   {fmtInt(selectedPost.score)}
                 </dd>
               </div>
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 p-3">
-                <dt className="font-sans text-[11px] text-[var(--text-muted)]">
-                  Upvote Ratio
-                </dt>
-                <dd className="text-lg font-semibold mt-0.5">
+              <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2.5">
+                <dt className="text-[10px] text-[var(--text-muted)]">UPVOTE</dt>
+                <dd className="text-base font-bold mt-0.5">
                   {fmtPct(selectedPost.upvoteRatio * 100, 1)}
                 </dd>
               </div>
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 p-3">
-                <dt className="font-sans text-[11px] text-[var(--text-muted)]">
-                  Kom. Silver / Total
-                </dt>
-                <dd className="text-lg font-semibold mt-0.5">
+              <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2.5">
+                <dt className="text-[10px] text-[var(--text-muted)]">SILVER / TOT</dt>
+                <dd className="text-base font-bold mt-0.5">
                   {fmtInt(selectedPost.nAnalyzed)} / {fmtInt(selectedPost.comments)}
                 </dd>
               </div>
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 p-3">
-                <dt className="font-sans text-[11px] text-[var(--text-muted)]">
-                  Rata-rata Compound
-                </dt>
-                <dd className="text-lg font-semibold mt-0.5">
+              <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2.5">
+                <dt className="text-[10px] text-[var(--text-muted)]">COMPOUND</dt>
+                <dd className="text-base font-bold mt-0.5">
                   {selectedPost.compound !== null
                     ? fmtSignedDec(selectedPost.compound, 4)
                     : "–"}
@@ -758,14 +776,14 @@ export function ExplorerView() {
             </dl>
 
             {selectedPost.nAnalyzed > 0 ? (
-              <div className="space-y-2 rounded-lg border border-[var(--border-subtle)] p-4">
+              <div className="space-y-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 p-3">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-[var(--text-secondary)]">
-                    Komposisi Sentimen Komentar VADER
+                  <span className="font-mono text-[11px] text-[var(--text-secondary)]">
+                    KOMPOSISI VADER
                   </span>
                   <SentimentBadge sentiment={selectedPost.dominant} />
                 </div>
-                <div className="flex h-3 w-full overflow-hidden rounded bg-[var(--bg-subtle)]">
+                <div className="flex h-2.5 w-full overflow-hidden rounded-sm gap-[2px]">
                   <div
                     style={{
                       width: `${selectedPost.pctPos ?? 0}%`,
@@ -785,7 +803,7 @@ export function ExplorerView() {
                     }}
                   />
                 </div>
-                <div className="flex flex-wrap justify-between gap-2 text-xs font-mono tabular-nums text-[var(--text-secondary)]">
+                <div className="flex flex-wrap justify-between gap-2 font-mono text-[11px] tabular-nums text-[var(--text-secondary)]">
                   <span>Positif: {fmtPct(selectedPost.pctPos, 1)}</span>
                   <span>Netral: {fmtPct(selectedPost.pctNeu, 1)}</span>
                   <span>Negatif: {fmtPct(selectedPost.pctNeg, 1)}</span>
@@ -793,20 +811,20 @@ export function ExplorerView() {
               </div>
             ) : (
               <p className="text-xs text-[var(--text-muted)]">
-                Unggahan ini tidak memiliki komentar yang lolos penyaringan lapisan silver (minimal 3 token non-bot/non-deleted).
+                Unggahan ini tidak memiliki komentar yang lolos lapisan silver (&ge;3 token non-bot/non-deleted).
               </p>
             )}
 
             {selectedPost.url ? (
-              <div className="flex justify-end pt-2">
+              <div className="flex justify-end pt-1">
                 <a
                   href={selectedPost.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-solid)] px-4 min-h-10 text-sm font-medium text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-solid)] px-3.5 min-h-9 text-xs font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] transition-colors"
                 >
-                  <span>Buka tautan sumber unggahan</span>
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  <span>Buka tautan sumber</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
             ) : null}

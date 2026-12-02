@@ -12,12 +12,13 @@ import {
   ZAxis,
 } from "recharts";
 import { fmtDec, fmtInt, fmtPct, SUBREDDIT_META } from "@/lib/format";
-import type { PostSentimenItem, SubredditKey } from "@/lib/types";
+import type { KorelasiRow, PostSentimenItem, SubredditKey } from "@/lib/types";
 
 interface EngagementScatterProps {
   posts: PostSentimenItem[];
   activeSubreddits: SubredditKey[];
-  yMetric: "score" | "upvoteRatio";
+  xMetric: KorelasiRow["x"];
+  yMetric: KorelasiRow["y"];
 }
 
 interface ScatterPoint {
@@ -28,7 +29,9 @@ interface ScatterPoint {
   year: number;
   score: number;
   upvoteRatio: number;
+  comments: number;
   nAnalyzed: number;
+  compound: number;
 }
 
 function CustomScatterTooltip({
@@ -43,11 +46,11 @@ function CustomScatterTooltip({
   const meta = SUBREDDIT_META[pt.sub];
 
   return (
-    <div className="max-w-[280px] rounded-lg border border-[var(--chart-tooltip-border)] bg-[var(--chart-tooltip-bg)] p-3 text-xs shadow-[var(--shadow-popover)] space-y-1.5">
-      <p className="font-semibold text-[var(--text-primary)] leading-snug line-clamp-3">
+    <div className="max-w-[270px] rounded-md border border-[var(--chart-tooltip-border)] bg-[var(--chart-tooltip-bg)] p-2.5 text-[11px] shadow-[var(--shadow-popover)] space-y-1">
+      <p className="font-semibold text-[var(--text-primary)] leading-snug line-clamp-2">
         {pt.title}
       </p>
-      <div className="flex items-center gap-2 text-[var(--text-muted)]">
+      <div className="flex items-center gap-1.5 font-mono text-[10px] text-[var(--text-muted)]">
         <span
           className="h-2 w-2 rounded-[2px] shrink-0"
           style={{ backgroundColor: meta.colorVar }}
@@ -61,7 +64,7 @@ function CustomScatterTooltip({
         <div>
           <dt className="text-[10px] text-[var(--text-muted)]">Compound</dt>
           <dd className="font-semibold text-[var(--text-primary)]">
-            {fmtDec(pt.x, 3)}
+            {fmtDec(pt.compound, 3)}
           </dd>
         </div>
         <div>
@@ -71,7 +74,7 @@ function CustomScatterTooltip({
           </dd>
         </div>
         <div>
-          <dt className="text-[10px] text-[var(--text-muted)]">Upvote Ratio</dt>
+          <dt className="text-[10px] text-[var(--text-muted)]">Upvote</dt>
           <dd className="font-semibold text-[var(--text-primary)]">
             {fmtPct(pt.upvoteRatio * 100, 1)}
           </dd>
@@ -79,7 +82,7 @@ function CustomScatterTooltip({
         <div>
           <dt className="text-[10px] text-[var(--text-muted)]">Komentar</dt>
           <dd className="font-semibold text-[var(--text-primary)]">
-            {fmtInt(pt.nAnalyzed)}
+            {fmtInt(pt.comments)}
           </dd>
         </div>
       </dl>
@@ -90,6 +93,7 @@ function CustomScatterTooltip({
 export function EngagementScatterChart({
   posts,
   activeSubreddits,
+  xMetric,
   yMetric,
 }: EngagementScatterProps) {
   const bySubreddit = React.useMemo(() => {
@@ -99,52 +103,85 @@ export function EngagementScatterChart({
       datascience: [],
     };
     for (const p of posts) {
-      if (p.compound === null) continue;
-      if (yMetric === "score" && p.score <= 0) continue;
+      const xVal =
+        xMetric === "rata_compound"
+          ? p.compound
+          : xMetric === "pct_positif"
+            ? p.pctPos
+            : p.pctNeg;
+      if (xVal === null) continue;
+      const yVal =
+        yMetric === "score"
+          ? p.score
+          : yMetric === "upvote_ratio"
+            ? p.upvoteRatio
+            : p.comments;
+      if ((yMetric === "score" || yMetric === "comments") && yVal <= 0) continue;
+
       map[p.sub].push({
-        x: p.compound,
-        y: yMetric === "score" ? p.score : p.upvoteRatio,
+        x: xVal,
+        y: yVal,
         title: p.title,
         sub: p.sub,
         year: p.year,
         score: p.score,
         upvoteRatio: p.upvoteRatio,
+        comments: p.comments,
         nAnalyzed: p.nAnalyzed,
+        compound: p.compound ?? 0,
       });
     }
     return map;
-  }, [posts, yMetric]);
+  }, [posts, xMetric, yMetric]);
+
+  const isLogY = yMetric === "score" || yMetric === "comments";
+  const xDomain: [number, number] =
+    xMetric === "rata_compound" ? [-0.35, 0.9] : [0, 100];
+  const yDomain: [number, number] =
+    yMetric === "score"
+      ? [60, 10000]
+      : yMetric === "comments"
+        ? [10, 4000]
+        : [0.64, 1.01];
 
   return (
-    <div className="w-full h-[320px] min-w-0">
+    <div className="w-full h-[270px] min-w-0">
       <ResponsiveContainer width="100%" height="100%">
-        <ScatterChart margin={{ top: 12, right: 12, left: -4, bottom: 10 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
+        <ScatterChart margin={{ top: 8, right: 10, left: -8, bottom: 4 }}>
+          <CartesianGrid strokeDasharray="2 3" stroke="var(--chart-grid)" />
           <XAxis
             type="number"
             dataKey="x"
-            domain={[-0.35, 0.9]}
+            domain={xDomain}
             tickLine={false}
             axisLine={{ stroke: "var(--border-subtle)" }}
-            tick={{ fill: "var(--chart-axis)", fontSize: 12 }}
-            tickFormatter={(v: number) => fmtDec(v, 1)}
-            name="Rata-rata compound"
+            tick={{
+              fill: "var(--chart-axis)",
+              fontSize: 11,
+              fontFamily: "var(--font-jetbrains)",
+            }}
+            tickFormatter={(v: number) =>
+              xMetric === "rata_compound" ? fmtDec(v, 1) : `${v}%`
+            }
           />
           <YAxis
             type="number"
             dataKey="y"
-            scale={yMetric === "score" ? "log" : "auto"}
-            domain={yMetric === "score" ? [60, 10000] : [0.64, 1.01]}
+            scale={isLogY ? "log" : "auto"}
+            domain={yDomain}
             allowDataOverflow={false}
             tickLine={false}
             axisLine={false}
-            tick={{ fill: "var(--chart-axis)", fontSize: 12 }}
+            tick={{
+              fill: "var(--chart-axis)",
+              fontSize: 11,
+              fontFamily: "var(--font-jetbrains)",
+            }}
             tickFormatter={(v: number) =>
-              yMetric === "score" ? fmtInt(v) : fmtDec(v, 2)
+              isLogY ? fmtInt(v) : fmtDec(v, 2)
             }
-            name={yMetric === "score" ? "Score (log)" : "Upvote ratio"}
           />
-          <ZAxis range={[22, 22]} />
+          <ZAxis range={[18, 18]} />
           <Tooltip
             cursor={{ strokeDasharray: "3 3", stroke: "var(--border-strong)" }}
             content={<CustomScatterTooltip />}
@@ -155,7 +192,7 @@ export function EngagementScatterChart({
               name={SUBREDDIT_META[sub].label}
               data={bySubreddit[sub]}
               fill={SUBREDDIT_META[sub].colorVar}
-              fillOpacity={0.5}
+              fillOpacity={0.52}
               isAnimationActive={false}
             />
           ))}

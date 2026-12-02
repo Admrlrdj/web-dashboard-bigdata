@@ -2,22 +2,22 @@ import Link from "next/link";
 
 export default function NotFoundPage() {
   return (
-    <div className="max-w-xl rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 space-y-3">
-      <p className="font-mono text-xs uppercase tracking-[0.06em] text-[var(--text-muted)]">
-        404 · Halaman tidak ditemukan
+    <div className="max-w-xl rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-3">
+      <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--accent-text)]">
+        404 · RUTE TIDAK DITEMUKAN
       </p>
-      <h1 className="font-editorial text-2xl font-semibold text-[var(--text-primary)]">
-        Bagian analitik ini tidak tersedia
+      <h1 className="text-lg font-semibold text-[var(--text-primary)]">
+        Panel analitik tidak tersedia
       </h1>
-      <p className="text-sm text-[var(--text-secondary)]">
-        Periksa kembali alamat URL atau kembali ke ringkasan korpus untuk menelusuri hasil proyek Big Data Kelompok 6.
+      <p className="text-xs text-[var(--text-secondary)]">
+        Periksa kembali alamat URL atau kembali ke Command Center untuk menelusuri data aktual Big Data Kelompok 6.
       </p>
-      <div className="pt-2">
+      <div className="pt-1">
         <Link
           href="/"
-          className="inline-flex items-center justify-center rounded-lg bg-[var(--accent-solid)] px-4 min-h-10 text-sm font-medium text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] transition-colors"
+          className="inline-flex items-center justify-center rounded-md bg-[var(--accent-solid)] px-3.5 min-h-9 text-xs font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] transition-colors"
         >
-          Kembali ke Overview
+          Kembali ke Command Center
         </Link>
       </div>
     </div>

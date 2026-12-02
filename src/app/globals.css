@@ -1,39 +1,111 @@
 @import "tailwindcss";
 
 /* ============================================================================
- * Design System: Editorial Riset & Publikasi (Kelompok 6 IPB Big Data)
- * Warm Archival Paper (light default) + Archival Ink (dark toggle via .dark)
- * Color roles follow better-colors (primitives -> semantic roles) and WCAG AA.
+ * Design System: High-Density Telemetry Command Center (Kelompok 6 IPB)
+ * Default: Carbon Dark (#09090B) | Toggle (.light): Developer E-Ink Crisp SaaS
+ * Single primary accent: Electric Cyan (#06B6D4 dark / #0E7490 light)
+ * Every foreground/background pair verified >= 4.5:1 (WCAG AA).
  * ============================================================================ */
 
 :root {
+  color-scheme: dark;
+
+  /* Primitives: Carbon Slate Ramp (Dark Default) */
+  --bg-canvas: #09090b;
+  --bg-surface: #111318;
+  --bg-subtle: #171a22;
+  --bg-hover: #1f2430;
+  --bg-elevated: #141720;
+
+  --border-subtle: #232835;
+  --border-strong: #495368;
+  --border-focus: #22d3ee;
+
+  --text-primary: #f4f5f7;
+  --text-secondary: #bcc4d4;
+  --text-muted: #939eb3;
+
+  /* Primary Accent: Electric Cyan (Dark) */
+  --accent-solid: #06b6d4;
+  --accent-hover: #22d3ee;
+  --accent-fg: #051319;
+  --accent-text: #22d3ee;
+  --accent-soft: #0b242f;
+  --accent-border: #155e75;
+
+  /* Data Series & Semantic Roles (High contrast on #111318) */
+  --series-artificial: #22d3ee;
+  --series-ml: #f59e0b;
+  --series-ds: #10b981;
+
+  --sentiment-pos: #10b981;
+  --sentiment-pos-soft: #0c2620;
+  --sentiment-pos-text: #34d399;
+
+  --sentiment-neu: #94a3b8;
+  --sentiment-neu-soft: #1b212d;
+  --sentiment-neu-text: #cbd5e1;
+
+  --sentiment-neg: #ef4444;
+  --sentiment-neg-soft: #2e1318;
+  --sentiment-neg-text: #fca5a5;
+
+  --verified-solid: #10b981;
+  --verified-soft: #0c2620;
+  --verified-text: #34d399;
+
+  --warn-solid: #f59e0b;
+  --warn-soft: #2c1e09;
+  --warn-text: #fcd34d;
+
+  /* Chart chrome */
+  --chart-grid: #1f2431;
+  --chart-axis: #939eb3;
+  --chart-tooltip-bg: #151923;
+  --chart-tooltip-border: #333c50;
+
+  /* Elevation strictly reserved for overlays/modals/tooltips (R-12) */
+  --shadow-overlay: 0 20px 48px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-popover: 0 10px 26px -6px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+
+  --topbar-height: 3.5rem;
+  --statusbar-height: 2.5rem;
+}
+
+.light {
   color-scheme: light;
 
-  /* Primitives: Warm Stone Neutral Ramp */
-  --stone-25: #fcfbf9;
-  --stone-50: #f8f7f4;
-  --stone-100: #f1efe9;
-  --stone-200: #e6e3da;
-  --stone-300: #d8d4c9;
-  --stone-400: #9f9b90;
-  --stone-600: #575b64;
-  --stone-700: #3d4048;
-  --stone-900: #17181c;
+  /* Developer E-Ink / Crisp SaaS Light Mode */
+  --bg-canvas: #f4f5f7;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eceef2;
+  --bg-hover: #e2e6ee;
+  --bg-elevated: #ffffff;
 
-  /* Primitives: Academic Cobalt Accent Ramp */
-  --cobalt-50: #eff4ff;
-  --cobalt-100: #dbe7fe;
-  --cobalt-600: #1d4ed8;
-  --cobalt-700: #1e40af;
+  --border-subtle: #d6dae3;
+  --border-strong: #8590a5;
+  --border-focus: #0e7490;
 
-  /* Primitives: Semantic & Data Series */
-  --series-artificial: #1d4ed8;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #525e72;
+
+  /* Primary Accent: Deep Cyan (Light, >= 5.3:1 with white text) */
+  --accent-solid: #0e7490;
+  --accent-hover: #155e75;
+  --accent-fg: #ffffff;
+  --accent-text: #0e7490;
+  --accent-soft: #ecfeff;
+  --accent-border: #a5f3fc;
+
+  /* Data Series & Semantic Roles (Light WCAG AA verified) */
+  --series-artificial: #0e7490;
   --series-ml: #c2410c;
-  --series-ds: #0f766e;
+  --series-ds: #047857;
 
-  --sentiment-pos: #1d4ed8;
-  --sentiment-pos-soft: #eff4ff;
-  --sentiment-pos-text: #1e3a8a;
+  --sentiment-pos: #047857;
+  --sentiment-pos-soft: #ecfdf5;
+  --sentiment-pos-text: #065f46;
 
   --sentiment-neu: #475569;
   --sentiment-neu-soft: #f1f5f9;
@@ -43,115 +115,32 @@
   --sentiment-neg-soft: #fef2f2;
   --sentiment-neg-text: #991b1b;
 
-  --verified-solid: #0f766e;
-  --verified-soft: #f0fdfa;
-  --verified-text: #115e59;
+  --verified-solid: #047857;
+  --verified-soft: #ecfdf5;
+  --verified-text: #065f46;
 
   --warn-solid: #b45309;
   --warn-soft: #fffbeb;
   --warn-text: #92400e;
 
-  /* Semantic Surface & Text Roles */
-  --bg-canvas: var(--stone-50);
-  --bg-surface: #ffffff;
-  --bg-subtle: var(--stone-100);
-  --bg-hover: var(--stone-200);
-  --bg-elevated: #ffffff;
-
-  --border-subtle: #dfdcd4;
-  --border-strong: #8d8a81;
-  --border-focus: #1d4ed8;
-
-  --text-primary: var(--stone-900);
-  --text-secondary: var(--stone-700);
-  --text-muted: var(--stone-600);
-
-  --accent-solid: var(--cobalt-600);
-  --accent-hover: var(--cobalt-700);
-  --accent-soft: var(--cobalt-50);
-  --accent-border: #bfdbfe;
-  --accent-fg: #ffffff;
-
-  /* Chart grid & chrome */
-  --chart-grid: #e5e2da;
-  --chart-axis: #575b64;
+  --chart-grid: #e3e6ee;
+  --chart-axis: #525e72;
   --chart-tooltip-bg: #ffffff;
-  --chart-tooltip-border: #cfcbbd;
+  --chart-tooltip-border: #c5ccd9;
 
-  /* Elevation shadow reserved strictly for overlays & modals */
-  --shadow-overlay: 0 12px 28px -8px rgba(23, 24, 28, 0.14), 0 0 0 1px rgba(23, 24, 28, 0.06);
-  --shadow-popover: 0 6px 16px -4px rgba(23, 24, 28, 0.10), 0 0 0 1px rgba(23, 24, 28, 0.06);
-
-  /* Layout metrics */
-  --topbar-height: 4rem;
-}
-
-.dark {
-  color-scheme: dark;
-
-  --bg-canvas: #0f1116;
-  --bg-surface: #161922;
-  --bg-subtle: #1d222e;
-  --bg-hover: #252b3a;
-  --bg-elevated: #1c202c;
-
-  --border-subtle: #2a3142;
-  --border-strong: #5c6782;
-  --border-focus: #60a5fa;
-
-  --text-primary: #f2f4f8;
-  --text-secondary: #c2c8d6;
-  --text-muted: #98a2b6;
-
-  --accent-solid: #2563eb;
-  --accent-hover: #3b82f6;
-  --accent-soft: #172540;
-  --accent-border: #2b4a82;
-  --accent-fg: #ffffff;
-
-  --series-artificial: #60a5fa;
-  --series-ml: #fb923c;
-  --series-ds: #2dd4bf;
-
-  --sentiment-pos: #60a5fa;
-  --sentiment-pos-soft: #172540;
-  --sentiment-pos-text: #bfdbfe;
-
-  --sentiment-neu: #94a3b8;
-  --sentiment-neu-soft: #1e2533;
-  --sentiment-neu-text: #cbd5e1;
-
-  --sentiment-neg: #f87171;
-  --sentiment-neg-soft: #36191e;
-  --sentiment-neg-text: #fecaca;
-
-  --verified-solid: #2dd4bf;
-  --verified-soft: #112e2d;
-  --verified-text: #99f6e4;
-
-  --warn-solid: #fbbf24;
-  --warn-soft: #332611;
-  --warn-text: #fde68a;
-
-  --chart-grid: #272e3f;
-  --chart-axis: #9aa3b5;
-  --chart-tooltip-bg: #1c202c;
-  --chart-tooltip-border: #3a4359;
-
-  --shadow-overlay: 0 16px 36px -8px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --shadow-popover: 0 8px 20px -4px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-overlay: 0 18px 40px -10px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.08);
+  --shadow-popover: 0 8px 20px -4px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.07);
 }
 
 @theme inline {
-  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Base layer: typography, scroll padding for sticky chrome, accessible cursor affordance */
 @layer base {
   html {
     scroll-padding-block-start: calc(var(--topbar-height) + 1rem);
+    scroll-padding-block-end: calc(var(--statusbar-height) + 1rem);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     background-color: var(--bg-canvas);
@@ -162,7 +151,7 @@
     font-family: var(--font-sans);
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    line-height: 1.5;
+    line-height: 1.45;
     overflow-x: clip;
   }
 
@@ -186,25 +175,17 @@
     cursor: not-allowed;
   }
 
-  /* Clear WCAG 2.2 focus-visible indicator on every interactive element (R-32) */
   :focus-visible {
     outline: 2px solid var(--border-focus);
     outline-offset: 2px;
   }
 
-  /* Suppress transitions cleanly during theme switch (better-ui) */
   html.theme-switching *,
   html.theme-switching *::before,
   html.theme-switching *::after {
     transition-duration: 0ms !important;
     animation-duration: 0ms !important;
   }
-}
-
-/* Utility classes for editorial typography & numeric precision */
-.font-editorial {
-  font-family: var(--font-serif);
-  text-wrap: balance;
 }
 
 .tabular-nums {
@@ -227,10 +208,9 @@
   }
 }
 
-/* Recharts accessible styling integration */
 .recharts-cartesian-axis-tick-value {
-  font-family: var(--font-sans);
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   fill: var(--chart-axis);
 }
 

@@ -18,20 +18,140 @@ import { fmtDec, fmtInt, fmtPct } from "@/lib/format";
 import type {
   BobotSvmRow,
   GalatVaderRow,
+  RingkasanModelRow,
   SkalabilitasIntiRow,
   ThroughputRow,
 } from "@/lib/types";
 
-export function ErrorVsCompoundChart({ data }: { data: GalatVaderRow[] }) {
+export type ModelMetricKey = "akurasi" | "f1_makro" | "auc" | "waktu";
+
+export function ModelMetricCompareChart({
+  data,
+  metric,
+}: {
+  data: RingkasanModelRow[];
+  metric: ModelMetricKey;
+}) {
+  const chartData = React.useMemo(
+    () =>
+      data.map((m) => {
+        const value =
+          metric === "akurasi"
+            ? Number((m.akurasi_mean * 100).toFixed(2))
+            : metric === "f1_makro"
+              ? Number((m.f1_makro_mean * 100).toFixed(2))
+              : metric === "auc"
+                ? Number((m.auc_mean * 100).toFixed(2))
+                : Number(m.waktu_latih_s_mean.toFixed(2));
+        const sd =
+          metric === "akurasi"
+            ? m.akurasi_std * 100
+            : metric === "f1_makro"
+              ? m.f1_makro_std * 100
+              : metric === "auc"
+                ? m.auc_std * 100
+                : m.waktu_latih_s_std;
+        return {
+          model: m.model.replace(" (LinearSVC)", " LinearSVC"),
+          value,
+          sd,
+        };
+      }),
+    [data, metric]
+  );
+
+  const isTime = metric === "waktu";
+  const domain: [number, number] = isTime ? [0, 18] : [65, 92];
+
   return (
-    <div className="w-full h-[260px] min-w-0">
+    <div className="w-full h-[150px] min-w-0">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart
+          data={chartData}
+          layout="vertical"
+          margin={{ top: 4, right: 20, left: 6, bottom: 2 }}
+        >
+          <CartesianGrid
+            strokeDasharray="2 3"
+            horizontal={false}
+            stroke="var(--chart-grid)"
+          />
+          <XAxis
+            type="number"
+            domain={domain}
+            tickLine={false}
+            axisLine={{ stroke: "var(--border-subtle)" }}
+            tick={{
+              fill: "var(--chart-axis)",
+              fontSize: 11,
+              fontFamily: "var(--font-jetbrains)",
+            }}
+            tickFormatter={(v: number) => (isTime ? `${v}s` : `${v}%`)}
+          />
+          <YAxis
+            type="category"
+            dataKey="model"
+            interval={0}
+            width={120}
+            tickLine={false}
+            axisLine={false}
+            tick={{ fill: "var(--text-primary)", fontSize: 11 }}
+          />
+          <Tooltip
+            cursor={{ fill: "var(--bg-hover)", opacity: 0.55 }}
+            contentStyle={{
+              backgroundColor: "var(--chart-tooltip-bg)",
+              borderColor: "var(--chart-tooltip-border)",
+              borderRadius: "6px",
+              fontSize: "11px",
+              fontFamily: "var(--font-jetbrains)",
+            }}
+            formatter={(value: number, _n: string, item) => {
+              const sd = (item?.payload as { sd?: number } | undefined)?.sd ?? 0;
+              return [
+                isTime
+                  ? `${fmtDec(value, 2)} ± ${fmtDec(sd, 2)} dtk`
+                  : `${fmtPct(value, 2)} ± ${fmtDec(sd, 2)}`,
+                metric.toUpperCase(),
+              ];
+            }}
+          />
+          <Bar dataKey="value" radius={[0, 3, 3, 0]} barSize={20} isAnimationActive={false}>
+            {chartData.map((row, idx) => (
+              <Cell
+                key={row.model}
+                fill={
+                  idx === 0
+                    ? "var(--accent-solid)"
+                    : idx === 1
+                      ? "var(--series-ds)"
+                      : "var(--sentiment-neu)"
+                }
+              />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+export function ErrorVsCompoundChart({
+  data,
+  highlightZone,
+}: {
+  data: GalatVaderRow[];
+  highlightZone: "boundary" | "strong";
+}) {
+  return (
+    <div className="w-full h-[220px] min-w-0">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={data}
-          margin={{ top: 10, right: 12, left: -12, bottom: 4 }}
+          margin={{ top: 8, right: 10, left: -16, bottom: 2 }}
         >
           <CartesianGrid
-            strokeDasharray="3 3"
+            strokeDasharray="2 3"
             vertical={false}
             stroke="var(--chart-grid)"
           />
@@ -41,54 +161,65 @@ export function ErrorVsCompoundChart({ data }: { data: GalatVaderRow[] }) {
             axisLine={{ stroke: "var(--border-subtle)" }}
             tick={{
               fill: "var(--chart-axis)",
-              fontSize: 11,
-              fontFamily: "var(--font-plex-mono)",
+              fontSize: 10,
+              fontFamily: "var(--font-jetbrains)",
             }}
           />
           <YAxis
             domain={[0, 40]}
             tickLine={false}
             axisLine={false}
-            tick={{ fill: "var(--chart-axis)", fontSize: 12 }}
+            tick={{
+              fill: "var(--chart-axis)",
+              fontSize: 11,
+              fontFamily: "var(--font-jetbrains)",
+            }}
             tickFormatter={(v: number) => `${v}%`}
           />
           <Tooltip
-            cursor={{ fill: "var(--bg-subtle)", opacity: 0.7 }}
+            cursor={{ fill: "var(--bg-hover)", opacity: 0.55 }}
             contentStyle={{
               backgroundColor: "var(--chart-tooltip-bg)",
               borderColor: "var(--chart-tooltip-border)",
-              borderRadius: "8px",
-              fontSize: "12px",
+              borderRadius: "6px",
+              fontSize: "11px",
+              fontFamily: "var(--font-jetbrains)",
             }}
             formatter={(value: number, _name: string, item) => {
               const row = item?.payload as GalatVaderRow | undefined;
               return [
-                `${fmtPct(value, 2)} (n = ${fmtInt(row?.n_uji)})`,
+                `${fmtPct(value, 2)} (n=${fmtInt(row?.n_uji)})`,
                 "Tingkat galat SVM",
               ];
             }}
-            labelFormatter={(label) => `Rentang |compound| ${label}`}
+            labelFormatter={(label) => `|compound| ${label}`}
           />
           <Bar
             dataKey="tingkat_galat_pct"
-            radius={[4, 4, 0, 0]}
-            maxBarSize={56}
+            radius={[3, 3, 0, 0]}
+            maxBarSize={48}
             isAnimationActive={false}
           >
-            {data.map((entry, idx) => (
-              <Cell
-                key={entry.rentang}
-                fill={
-                  idx === 0
-                    ? "var(--sentiment-neg)"
-                    : idx === 1
-                      ? "var(--series-ml)"
-                      : idx === 2
-                        ? "var(--sentiment-neu)"
-                        : "var(--verified-solid)"
-                }
-              />
-            ))}
+            {data.map((entry, idx) => {
+              const isHighlighted =
+                (highlightZone === "boundary" && idx === 0) ||
+                (highlightZone === "strong" && idx === data.length - 1);
+              return (
+                <Cell
+                  key={entry.rentang}
+                  fill={
+                    idx === 0
+                      ? "var(--sentiment-neg)"
+                      : idx === 1
+                        ? "var(--series-ml)"
+                        : idx === 2
+                          ? "var(--sentiment-neu)"
+                          : "var(--verified-solid)"
+                  }
+                  opacity={isHighlighted ? 1 : 0.62}
+                />
+              );
+            })}
           </Bar>
         </BarChart>
       </ResponsiveContainer>
@@ -112,18 +243,19 @@ export function SvmWeightsChart({
   );
 
   const fillVar =
-    direction === "negatif" ? "var(--sentiment-neg)" : "var(--sentiment-pos)";
+    direction === "negatif" ? "var(--sentiment-neg)" : "var(--accent-solid)";
+  const chartHeight = Math.max(180, ordered.length * 24 + 34);
 
   return (
-    <div className="w-full h-[430px] min-w-0">
+    <div className="w-full min-w-0" style={{ height: `${chartHeight}px` }}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={ordered}
           layout="vertical"
-          margin={{ top: 4, right: 18, left: 6, bottom: 4 }}
+          margin={{ top: 2, right: 16, left: 4, bottom: 2 }}
         >
           <CartesianGrid
-            strokeDasharray="3 3"
+            strokeDasharray="2 3"
             horizontal={false}
             stroke="var(--chart-grid)"
           />
@@ -132,43 +264,45 @@ export function SvmWeightsChart({
             domain={[0, 0.8]}
             tickLine={false}
             axisLine={{ stroke: "var(--border-subtle)" }}
-            tick={{ fill: "var(--chart-axis)", fontSize: 11 }}
+            tick={{
+              fill: "var(--chart-axis)",
+              fontSize: 10,
+              fontFamily: "var(--font-jetbrains)",
+            }}
             tickFormatter={(v: number) => fmtDec(v, 1)}
           />
           <YAxis
             type="category"
             dataKey="istilah"
             interval={0}
-            width={132}
+            width={126}
             tickLine={false}
             axisLine={false}
             tick={{
               fill: "var(--text-primary)",
-              fontSize: 12,
-              fontFamily: "var(--font-plex-mono)",
+              fontSize: 11,
+              fontFamily: "var(--font-jetbrains)",
             }}
           />
           <Tooltip
-            cursor={{ fill: "var(--bg-subtle)", opacity: 0.7 }}
+            cursor={{ fill: "var(--bg-hover)", opacity: 0.55 }}
             contentStyle={{
               backgroundColor: "var(--chart-tooltip-bg)",
               borderColor: "var(--chart-tooltip-border)",
-              borderRadius: "8px",
-              fontSize: "12px",
+              borderRadius: "6px",
+              fontSize: "11px",
+              fontFamily: "var(--font-jetbrains)",
             }}
             formatter={(_val: number, _name: string, item) => {
               const row = item?.payload as BobotSvmRow | undefined;
-              return [
-                row ? fmtDec(row.bobot, 4) : "–",
-                "Bobot LinearSVC",
-              ];
+              return [row ? fmtDec(row.bobot, 4) : "–", "Bobot LinearSVC"];
             }}
           />
           <Bar
             dataKey="abs_bobot"
             fill={fillVar}
-            radius={[0, 4, 4, 0]}
-            barSize={16}
+            radius={[0, 3, 3, 0]}
+            barSize={14}
             isAnimationActive={false}
           />
         </BarChart>
@@ -182,26 +316,25 @@ export function ThroughputChart({ data }: { data: ThroughputRow[] }) {
     () =>
       data.map((d) => ({
         ...d,
-        short:
-          d.metode.includes("Python")
-            ? "VADER Python (1 inti)"
-            : d.metode.includes("pandas UDF")
-              ? "VADER Spark UDF (12 inti)"
-              : "TF-IDF + SVM Spark JVM",
+        short: d.metode.includes("Python")
+          ? "VADER Python (1 inti)"
+          : d.metode.includes("pandas UDF")
+            ? "VADER Spark UDF (12)"
+            : "TF-IDF + SVM JVM (12)",
       })),
     [data]
   );
 
   return (
-    <div className="w-full h-[220px] min-w-0">
+    <div className="w-full h-[185px] min-w-0">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={shortLabels}
           layout="vertical"
-          margin={{ top: 8, right: 24, left: 10, bottom: 4 }}
+          margin={{ top: 4, right: 20, left: 6, bottom: 2 }}
         >
           <CartesianGrid
-            strokeDasharray="3 3"
+            strokeDasharray="2 3"
             horizontal={false}
             stroke="var(--chart-grid)"
           />
@@ -210,37 +343,43 @@ export function ThroughputChart({ data }: { data: ThroughputRow[] }) {
             domain={[0, 85000]}
             tickLine={false}
             axisLine={{ stroke: "var(--border-subtle)" }}
-            tick={{ fill: "var(--chart-axis)", fontSize: 11 }}
+            tick={{
+              fill: "var(--chart-axis)",
+              fontSize: 10,
+              fontFamily: "var(--font-jetbrains)",
+            }}
             tickFormatter={(v: number) => `${Math.round(v / 1000)}k`}
           />
           <YAxis
             type="category"
             dataKey="short"
-            width={160}
+            interval={0}
+            width={142}
             tickLine={false}
             axisLine={false}
-            tick={{ fill: "var(--text-primary)", fontSize: 12 }}
+            tick={{ fill: "var(--text-primary)", fontSize: 11 }}
           />
           <Tooltip
-            cursor={{ fill: "var(--bg-subtle)", opacity: 0.7 }}
+            cursor={{ fill: "var(--bg-hover)", opacity: 0.55 }}
             contentStyle={{
               backgroundColor: "var(--chart-tooltip-bg)",
               borderColor: "var(--chart-tooltip-border)",
-              borderRadius: "8px",
-              fontSize: "12px",
+              borderRadius: "6px",
+              fontSize: "11px",
+              fontFamily: "var(--font-jetbrains)",
             }}
             formatter={(value: number, _name: string, item) => {
               const row = item?.payload as ThroughputRow | undefined;
               return [
-                `${fmtInt(value)} kom/dtk (${fmtDec(row?.waktu_s, 1)} dtk)`,
+                `${fmtInt(value)} kom/dtk (${fmtDec(row?.waktu_s, 1)}s)`,
                 "Throughput",
               ];
             }}
           />
           <Bar
             dataKey="komentar_per_detik"
-            radius={[0, 4, 4, 0]}
-            barSize={26}
+            radius={[0, 3, 3, 0]}
+            barSize={22}
             isAnimationActive={false}
           >
             {shortLabels.map((entry, idx) => (
@@ -283,14 +422,14 @@ export function ScalabilityCurveChart({
   }, [data, mode]);
 
   return (
-    <div className="w-full h-[270px] min-w-0">
+    <div className="w-full h-[220px] min-w-0">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart
           data={pivoted}
-          margin={{ top: 10, right: 16, left: -6, bottom: 6 }}
+          margin={{ top: 8, right: 14, left: -12, bottom: 2 }}
         >
           <CartesianGrid
-            strokeDasharray="3 3"
+            strokeDasharray="2 3"
             vertical={false}
             stroke="var(--chart-grid)"
           />
@@ -298,53 +437,62 @@ export function ScalabilityCurveChart({
             dataKey="inti"
             tickLine={false}
             axisLine={{ stroke: "var(--border-subtle)" }}
-            tick={{ fill: "var(--chart-axis)", fontSize: 12 }}
-            tickFormatter={(v: number) => `${v} inti`}
+            tick={{
+              fill: "var(--chart-axis)",
+              fontSize: 11,
+              fontFamily: "var(--font-jetbrains)",
+            }}
+            tickFormatter={(v: number) => `${v}c`}
           />
           <YAxis
             tickLine={false}
             axisLine={false}
-            tick={{ fill: "var(--chart-axis)", fontSize: 12 }}
+            tick={{
+              fill: "var(--chart-axis)",
+              fontSize: 11,
+              fontFamily: "var(--font-jetbrains)",
+            }}
             tickFormatter={(v: number) =>
-              mode === "speedup" ? `${fmtDec(v, 1)}×` : `${fmtInt(v)} dtk`
+              mode === "speedup" ? `${fmtDec(v, 1)}×` : `${fmtInt(v)}s`
             }
           />
           {mode === "speedup" ? (
             <ReferenceLine
               y={1}
               stroke="var(--border-strong)"
-              strokeDasharray="4 4"
+              strokeDasharray="3 3"
             />
           ) : null}
           <Tooltip
             contentStyle={{
               backgroundColor: "var(--chart-tooltip-bg)",
               borderColor: "var(--chart-tooltip-border)",
-              borderRadius: "8px",
-              fontSize: "12px",
+              borderRadius: "6px",
+              fontSize: "11px",
+              fontFamily: "var(--font-jetbrains)",
             }}
             labelFormatter={(label) => `Spark local[${label}]`}
             formatter={(value: number, name: string) => [
               mode === "speedup"
                 ? `${fmtDec(value, 2)}×`
-                : `${fmtDec(value, 2)} detik`,
-              name === "w1" ? "W1: VADER pandas UDF" : "W2: TF-IDF + LinearSVC",
+                : `${fmtDec(value, 2)} dtk`,
+              name === "w1" ? "W1: VADER UDF" : "W2: TF-IDF + SVM",
             ]}
           />
           <Line
             type="monotone"
             dataKey="w1"
             stroke="var(--accent-solid)"
-            strokeWidth={2.5}
-            dot={{ r: 4, fill: "var(--bg-surface)", strokeWidth: 2 }}
+            strokeWidth={2.25}
+            dot={{ r: 3.5, fill: "var(--bg-surface)", strokeWidth: 2 }}
             isAnimationActive={false}
           />
           <Line
             type="monotone"
             dataKey="w2"
             stroke="var(--series-ml)"
-            strokeWidth={2.5}
-            dot={{ r: 4, fill: "var(--bg-surface)", strokeWidth: 2 }}
+            strokeWidth={2.25}
+            dot={{ r: 3.5, fill: "var(--bg-surface)", strokeWidth: 2 }}
             isAnimationActive={false}
           />
         </LineChart>

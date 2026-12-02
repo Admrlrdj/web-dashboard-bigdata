@@ -8,7 +8,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] min-w-0",
+        "rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] min-w-0",
         className
       )}
       {...props}
@@ -16,25 +16,16 @@ export function Card({
   );
 }
 
-export function CardHeader({
+export function CardInset({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("flex flex-col gap-1 p-5 sm:p-6 pb-3 sm:pb-4", className)}
-      {...props}
-    />
-  );
-}
-
-export function CardContent({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={cn("p-5 sm:p-6 pt-0 sm:pt-0 min-w-0", className)}
+      className={cn(
+        "rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)] min-w-0",
+        className
+      )}
       {...props}
     />
   );

@@ -13,16 +13,16 @@ export default function ErrorPage({
   return (
     <div
       role="alert"
-      className="max-w-xl rounded-xl border border-[var(--sentiment-neg)]/40 bg-[var(--sentiment-neg-soft)] p-6 space-y-3"
+      className="max-w-xl rounded-lg border border-[var(--sentiment-neg)]/40 bg-[var(--sentiment-neg-soft)] p-5 space-y-3"
     >
-      <h1 className="font-editorial text-xl font-semibold text-[var(--sentiment-neg-text)]">
+      <h1 className="text-base font-semibold text-[var(--sentiment-neg-text)]">
         Tampilan analitik gagal dimuat
       </h1>
-      <p className="text-sm text-[var(--text-secondary)] text-pretty">
-        Terjadi gangguan saat merender komponen data. Muat ulang tampilan ini untuk memulihkan sesi tanpa kehilangan filter Anda.
+      <p className="text-xs text-[var(--text-secondary)] text-pretty">
+        Terjadi gangguan saat merender panel telemetri. Muat ulang tampilan ini untuk memulihkan sesi tanpa kehilangan filter aktif Anda.
       </p>
       {error?.message ? (
-        <p className="font-mono text-xs text-[var(--text-muted)] break-all">
+        <p className="font-mono text-[11px] text-[var(--text-muted)] break-all">
           {error.message}
         </p>
       ) : null}

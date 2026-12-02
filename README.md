@@ -12,18 +12,19 @@ Seluruh metrik, grafik, matriks korelasi, confusion matrix, kurva skalabilitas S
 - **Statistik Engagement**: Uji Kruskal-Wallis `H = 12,76; p = 0,0017; ε² = 0,0050` (`n = 2.573` unggahan dengan minimal 10 komentar) serta matriks korelasi Spearman terkoreksi Bonferroni.
 - **Validasi Manual**: Anotasi buta 300 komentar uji seed 42 (`51,7%` akurasi 3-kelas, Cohen's kappa `0,275`, estimasi populasi positif manusia `33,8%`).
 
-## Struktur Halaman
+## Struktur Halaman & Fitur Command Center
 
-1. **Overview (`/`)**: KPI korpus silver & proporsi VADER, Audit Funnel Bronze ke Silver (7 tahap + catatan audit `Reddit Data (Preprocessed).csv` dan parser `\r`), distribusi unggahan tahunan, serta tabel komparasi 3 subreddit.
-2. **Tren & Topik (`/trends/`)**: Grafik ganda `% positif` & `% negatif` per tahun (filter default `>= 500 kom/thn`), uji monotonisitas Spearman, serta bar chart + tabel 15 istilah lonjakan 2022-2023 (`chatgpt`, `getty`, `llms`, `diffusion`, `artists`, `copyrighted`, `layoffs`).
-3. **Engagement (`/engagement/`)**: Panel Kruskal-Wallis + median score, scatter interaktif `rata_compound` vs `score` (skala log) & `upvote_ratio`, serta matriks korelasi Spearman + signifikansi Bonferroni.
-4. **Model & Spark (`/model/`)**: Perbandingan 3 model lintas 3 seed + tab tuning, Confusion Matrix interaktif (`n = 30.616`), tingkat galat vs `|compound|`, Top 15 bobot TF-IDF unigram/bigram SVM, benchmark throughput, dan kurva skalabilitas W1/W2 (`1-12` inti).
-5. **Explorer & Validasi (`/explorer/`)**: Panel validasi manual 300 komentar (matriks 3×3) dan tabel interaktif seluruh 2.987 unggahan (cari judul, filter global & sentimen dominan, sortir, paginasi, dialog rincian lengkap, serta ekspor CSV).
+1. **Command Center (`/`)**: Strip interaktif 4-Stage Pipeline Medallion (klik tiap tahap untuk inspeksi), 4 KPI dengan micro-visualization berbeda (histogram tahunan, komparasi 3 model, bar proporsi VADER, area sparkline speedup 1-12 inti), Hero Telemetry Chart 4-mode (`Tren Sentimen` | `Performa 3 Model` | `Skalabilitas 1-12 Inti` | `Korelasi Engagement`), Unit Inspector (`Rising Terms` | `Top Posts`), Radial Gauge validasi manual 300 sampel, serta Pipeline Health Sensors & Audit Timeline.
+2. **Shell Global (`Ctrl+K` & Status Bar)**: Sidebar 248px collapsible ke icon rail, Sticky Top Header 56px berisi **Command Palette (`Ctrl+K`)** untuk pencarian 2.987 post / lompat halaman / toggle subreddit, tombol **Export Snapshot (JSON/CSV)**, tema Carbon Dark (default) & Developer E-Ink Light (WCAG AA), serta Fixed Status Footer Bar 40px.
+3. **Tren & Topik (`/trends/`)**: Grafik ganda `% positif` & `% negatif` per tahun (`>= 500 kom/thn`), uji monotonisitas Spearman, serta lonjakan 15 istilah 2022-2023 dengan inspektor klik-baris + tombol cepat "Cari di Explorer".
+4. **Engagement (`/engagement/`)**: Panel Kruskal-Wallis (`H = 12,76; p = 0,0017`), scatter interaktif dengan switcher sumbu X/Y, serta matriks korelasi Spearman + signifikansi Bonferroni yang saling cross-filter saat sel diklik.
+5. **Model & Spark (`/model/`)**: Switcher metrik 3 seed (`Akurasi`, `F1-Makro`, `AUC`, `Waktu Latih`), Confusion Matrix interaktif (`n = 30.616`) yang tersinkronisasi dengan zona galat `|compound|`, toggle Unigram vs Bigram pada bobot TF-IDF SVM, benchmark throughput, dan kurva speedup W1/W2 (`1-12` inti).
+6. **Explorer & Validasi (`/explorer/`)**: Panel validasi manual 300 komentar (radial gauge + matriks 3×3) dan tabel padat `~42px` untuk seluruh 2.987 unggahan dengan inline sentiment bar, quick-filter chips, sortir, export CSV, dan modal detail post.
 
 ## Tech Stack
 
 - **Framework**: Next.js 15 (App Router, `output: "export"`) + React 19 + TypeScript
-- **Styling & Visualisasi**: Tailwind CSS v4 + komponen UI aksesibel + Recharts + Lucide Icons
+- **Styling & Visualisasi**: Tailwind CSS v4 (`Plus Jakarta Sans` + `JetBrains Mono` ber-`tabular-nums`) + komponen UI aksesibel + Recharts + Lucide Icons
 - **Data Layer**: 18 berkas JSON statis di `src/data/` (tanpa server Express terpisah, siap deploy ke Vercel atau Spacefast)
 
 ## Menjalankan Secara Lokal

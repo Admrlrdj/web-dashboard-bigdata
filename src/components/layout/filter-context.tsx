@@ -13,9 +13,13 @@ interface GlobalFilterContextValue {
   yearMin: number;
   yearMax: number;
   isDefault: boolean;
+  explorerQuery: string;
+  commandOpen: boolean;
   toggleSubreddit: (sub: SubredditKey) => void;
   setSubreddits: (subs: SubredditKey[]) => void;
   setYearRange: (min: number, max: number) => void;
+  setExplorerQuery: (q: string) => void;
+  setCommandOpen: React.Dispatch<React.SetStateAction<boolean>>;
   resetFilters: () => void;
 }
 
@@ -31,6 +35,8 @@ export function GlobalFilterProvider({
     React.useState<SubredditKey[]>(ALL_SUBREDDITS);
   const [yearMin, setYearMin] = React.useState<number>(YEAR_MIN_BOUND);
   const [yearMax, setYearMax] = React.useState<number>(YEAR_MAX_BOUND);
+  const [explorerQuery, setExplorerQuery] = React.useState<string>("");
+  const [commandOpen, setCommandOpen] = React.useState<boolean>(false);
 
   const toggleSubreddit = React.useCallback((sub: SubredditKey) => {
     setSubredditsState((prev) => {
@@ -76,9 +82,13 @@ export function GlobalFilterProvider({
       yearMin,
       yearMax,
       isDefault,
+      explorerQuery,
+      commandOpen,
       toggleSubreddit,
       setSubreddits,
       setYearRange,
+      setExplorerQuery,
+      setCommandOpen,
       resetFilters,
     }),
     [
@@ -86,6 +96,8 @@ export function GlobalFilterProvider({
       yearMin,
       yearMax,
       isDefault,
+      explorerQuery,
+      commandOpen,
       toggleSubreddit,
       setSubreddits,
       setYearRange,
