@@ -29,6 +29,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ModalDialog } from "@/components/ui/dialog";
+import { InfoTerm } from "@/components/ui/info-term";
 import {
   HeroTelemetryChart,
   RadialValidationGauge,
@@ -336,28 +337,81 @@ export function OverviewView() {
 
   return (
     <div className="space-y-3.5">
-      {/* Compact Command Header */}
-      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
+      {/* Compact Command Header (2-Layer: Audience + Technical) */}
+      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 space-y-0.5">
           <h1 className="text-lg sm:text-xl font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-tight">
-            Command Center · Sentimen &amp; Telemetri Reddit AI
+            Opini Publik Reddit tentang AI (2013-2023): Data Bersih, Tren, dan Model Spark
           </h1>
-          <p className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
+          <p className="text-xs sm:text-[13px] text-[var(--text-secondary)] max-w-[78ch] leading-snug">
+            Kami membersihkan 223.168 komentar mentah dari tiga komunitas AI dengan Apache Spark untuk mengukur pergeseran opini, dampaknya ke engagement, dan kecepatan klasifikasi MLlib.
+          </p>
+          <p className="font-mono text-[10px] text-[var(--text-muted)] tabular-nums">
             BATCH_RUN 2013-2023 · r/artificial, r/MachineLearning, r/datascience ·{" "}
             {isDefault
               ? "Korpus penuh aktif"
               : `Filter aktif: ${subreddits.length} subreddit (${yearMin}-${yearMax})`}
           </p>
         </div>
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0 pt-0.5">
           <Badge tone="accent">SPARK 4.0.1</Badge>
           <Badge tone="verified">VADER 3.3.2</Badge>
           <Badge tone="neutral">LINEARSVC</Badge>
         </div>
       </div>
 
+      {/* 3 Temuan Utama Proyek (5-Second Audience Grasp Strip) */}
+      <section aria-label="Tiga temuan utama proyek">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-2.5">
+          <Card className="p-3 bg-[var(--bg-surface)] border-s-2 border-s-[var(--accent-solid)]">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.05em] text-[var(--accent-text)]">
+              Temuan 01 · Opini &amp; Audit Manual
+            </p>
+            <p className="text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] mt-0.5 leading-snug">
+              VADER melabeli 58,77% komentar positif, tetapi audit manusia memperkirakan hanya 33,8%.
+            </p>
+            <p className="text-[11px] text-[var(--text-secondary)] mt-1 leading-relaxed">
+              Komentar teknis netral sering dianggap positif oleh kamus VADER, sementara komentar negatif naik serentak pada 2023 (21,9% hingga 23,1%).
+            </p>
+          </Card>
+
+          <Card className="p-3 bg-[var(--bg-surface)] border-s-2 border-s-[var(--warn-solid)]">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.05em] text-[var(--warn-text)]">
+              Temuan 02 · Sentimen vs Engagement
+            </p>
+            <p className="text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] mt-0.5 leading-snug">
+              Komentar negatif memicu diskusi lebih panjang, bukan menaikkan total score.
+            </p>
+            <p className="text-[11px] text-[var(--text-secondary)] mt-1 leading-relaxed">
+              Hubungan sentimen terhadap score hampir nol (&rho; = +0,011), sedangkan % negatif berkorelasi dengan panjang komentar di r/MachineLearning (+0,450*) dan rasio upvote lebih rendah (-0,236*).
+            </p>
+          </Card>
+
+          <Card className="p-3 bg-[var(--bg-surface)] border-s-2 border-s-[var(--verified-solid)]">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.05em] text-[var(--verified-text)]">
+              Temuan 03 · Klasifikasi &amp; Skalabilitas
+            </p>
+            <p className="text-xs sm:text-[13px] font-semibold text-[var(--text-primary)] mt-0.5 leading-snug">
+              LinearSVC meniru VADER dengan akurasi 84,67% pada kecepatan 76.210 komentar/detik.
+            </p>
+            <p className="text-[11px] text-[var(--text-secondary)] mt-1 leading-relaxed">
+              Pelabelan inferensi JVM ini 3,2× lebih cepat dari Spark VADER UDF dan 13,7× dari Python tunggal, dengan F1-Makro stabil di 0,8029 (3 seed).
+            </p>
+          </Card>
+        </div>
+      </section>
+
       {/* Strip 4-Stage Pipeline Medallion (Clickable stage inspector) */}
-      <section aria-label="Pipeline 4 tahap Medallion">
+      <section aria-label="Pipeline 4 tahap Medallion" className="space-y-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-1.5 font-medium text-[var(--text-secondary)]">
+            <span>Alur Pengolahan Bertahap:</span>
+            <InfoTerm termKey="medallion" label="Bronze, Silver, Model, Gold" />
+          </div>
+          <span className="font-mono text-[10px] text-[var(--text-muted)]">
+            Klik kartu tahap untuk membuka parameter audit teknis
+          </span>
+        </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
           {PIPELINE_STAGES.map((stage, idx) => {
             const isSelected = activeStage === stage.id;
@@ -455,12 +509,13 @@ export function OverviewView() {
       <section aria-label="Ringkasan indikator utama">
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
           {/* KPI 1: CORPUS_SILVER + Interactive Mini Yearly Histogram */}
-          <Card className="p-3.5 flex flex-col justify-between gap-2.5">
+          <Card className="p-3.5 flex flex-col justify-between gap-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]">
-                CORPUS_SILVER
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-primary)]">
+                <span>Komentar Bersih</span>
+                <InfoTerm termKey="medallion" />
               </span>
-              <Badge tone="verified">{fmtDec(retentionPct, 1)}% RET</Badge>
+              <Badge tone="verified">{fmtDec(retentionPct, 1)}% LOLOS</Badge>
             </div>
             <div className="flex items-baseline justify-between gap-2">
               <p className="font-mono text-2xl font-bold tabular-nums tracking-[-0.02em] text-[var(--text-primary)]">
@@ -469,9 +524,12 @@ export function OverviewView() {
               <span className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
                 {hoveredYearIdx !== null
                   ? `${yearlyHistogram[hoveredYearIdx].year}: ${fmtInt(yearlyHistogram[hoveredYearIdx].vol)}`
-                  : `${fmtInt(summary.nPosts)} post`}
+                  : `${fmtInt(summary.nPosts)} unggahan`}
               </span>
             </div>
+            <p className="text-[11px] leading-snug text-[var(--text-secondary)]">
+              Dari 223.168 baris mentah setelah kami buang bot, komentar terhapus, teks &lt;3 kata, dan duplikat.
+            </p>
             {/* Mini Vertical Bar Histogram (2017-2023) */}
             <div
               className="flex items-end gap-1 h-11 pt-1"
@@ -503,16 +561,17 @@ export function OverviewView() {
             </div>
             <div className="flex justify-between font-mono text-[10px] text-[var(--text-muted)] tabular-nums">
               <span>2017</span>
-              <span>Volume komentar / thn</span>
+              <span>CORPUS_SILVER / thn</span>
               <span>2023</span>
             </div>
           </Card>
 
           {/* KPI 2: MODEL_LINEARSVC + Micro Model Comparison Bars */}
-          <Card className="p-3.5 flex flex-col justify-between gap-2.5">
+          <Card className="p-3.5 flex flex-col justify-between gap-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]">
-                MODEL_LINEARSVC
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-primary)]">
+                <span>Akurasi LinearSVC</span>
+                <InfoTerm termKey="f1_auc" />
               </span>
               <Badge tone="accent">+{fmtDec(svmVsLrPp, 2)}% vs LR</Badge>
             </div>
@@ -526,6 +585,9 @@ export function OverviewView() {
                   : `F1 ${fmtDec(svmRow.f1_makro_mean, 4)}`}
               </span>
             </div>
+            <p className="text-[11px] leading-snug text-[var(--text-secondary)]">
+              Model Spark MLlib terbaik meniru label VADER lintas 3 seed uji (split per post_id).
+            </p>
             {/* Micro Horizontal Comparison Bar (SVM vs LR vs NB) */}
             <div
               className="space-y-1.5"
@@ -566,12 +628,13 @@ export function OverviewView() {
           </Card>
 
           {/* KPI 3: SENTIMENT_SPLIT + Interactive Multi-Segment Proportional Bar */}
-          <Card className="p-3.5 flex flex-col justify-between gap-2.5">
+          <Card className="p-3.5 flex flex-col justify-between gap-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]">
-                SENTIMENT_SPLIT
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-primary)]">
+                <span>Sebaran VADER</span>
+                <InfoTerm termKey="vader" />
               </span>
-              <Badge tone="positive">VADER ±0,05</Badge>
+              <Badge tone="positive">AMBANG ±0,05</Badge>
             </div>
             <div className="flex items-baseline justify-between gap-2">
               <p className="font-mono text-2xl font-bold tabular-nums tracking-[-0.02em] text-[var(--text-primary)]">
@@ -589,6 +652,9 @@ export function OverviewView() {
                     : `Positif (${fmtInt(summary.positif)})`}
               </span>
             </div>
+            <p className="text-[11px] leading-snug text-[var(--text-secondary)]">
+              Label kamus otomatis awal sebelum koreksi audit manual 300 sampel.
+            </p>
             {/* Multi-segment Proportional Bar */}
             <div
               className="flex h-3 w-full overflow-hidden rounded-sm bg-[var(--bg-subtle)] gap-[2px]"
@@ -642,10 +708,11 @@ export function OverviewView() {
           </Card>
 
           {/* KPI 4: SPARK_SPEEDUP + Interactive SVG Area Sparkline (1-12 Cores) */}
-          <Card className="p-3.5 flex flex-col justify-between gap-2.5">
+          <Card className="p-3.5 flex flex-col justify-between gap-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]">
-                SPARK_SPEEDUP
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-primary)]">
+                <span>Speedup Spark</span>
+                <InfoTerm termKey="speedup" />
               </span>
               <Badge tone="neutral">
                 {fmtInt(throughputData[2]?.komentar_per_detik)} /dtk
@@ -663,6 +730,9 @@ export function OverviewView() {
                   : "W1 VADER 1-12 inti"}
               </span>
             </div>
+            <p className="text-[11px] leading-snug text-[var(--text-secondary)]">
+              Pelabelan VADER turun dari 36,3 detik (1 core) menjadi 8,4 detik pada 12 core.
+            </p>
             {/* Crisp SVG Area Sparkline */}
             <div
               className="relative h-11 w-full"
@@ -731,22 +801,31 @@ export function OverviewView() {
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-stretch">
         {/* Left (8 cols): Hero Interactive Telemetry Chart */}
         <Card className="xl:col-span-8 p-3.5 sm:p-4 flex flex-col justify-between gap-3">
-          <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between border-b border-[var(--border-subtle)] pb-2.5">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
+          <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between border-b border-[var(--border-subtle)] pb-2.5">
+            <div className="min-w-0 space-y-0.5">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-mono text-[11px] font-semibold text-[var(--accent-text)]">
                   TELEMETRY_01
                 </span>
-                <h2 className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                   {heroTab === "trends"
-                    ? "Tren Sentimen VADER (2014-2023)"
+                    ? "Komentar Negatif Naik Serentak pada 2023 di Ketiga Subreddit"
                     : heroTab === "models"
-                      ? "Komparasi 3 Model MLlib (3 Seed)"
+                      ? "LinearSVC Mengungguli Logistic Regression dan Naive Bayes"
                       : heroTab === "scalability"
-                        ? "Speedup Spark W1 vs W2 (1-12 Inti)"
-                        : "Korelasi Spearman Engagement"}
+                        ? "VADER Paralel Melesat 4,34×, SVM Tanpa Cache Melambat Setelah 2 Core"
+                        : "Sentimen Negatif Memicu Diskusi Lebih Panjang, Bukan Score Lebih Tinggi"}
                 </h2>
               </div>
+              <p className="text-xs text-[var(--text-secondary)] leading-snug">
+                {heroTab === "trends"
+                  ? "Artinya: opini negatif melonjak di kisaran 21,9% hingga 23,1% pada 2023 bersamaan dengan maraknya topik AI generatif dan hak cipta."
+                  : heroTab === "models"
+                    ? "Artinya: model linear dengan 51.319 fitur TF-IDF paling konsisten meniru label VADER lintas 3 seed uji (F1-Makro 0,8029; SD 0,0006)."
+                    : heroTab === "scalability"
+                      ? "Artinya: tugas per baris (W1) sangat cocok diparalelkan, sedangkan pelatihan iteratif tanpa cache (W2) terbebani hitung ulang fitur."
+                      : "Artinya: porsi komentar negatif berkorelasi dengan panjang diskusi (+0,450* di r/MachineLearning) dan rasio upvote lebih rendah (-0,236*)."}
+              </p>
             </div>
 
             {/* 4-Mode Segmented Switcher */}
@@ -814,8 +893,9 @@ export function OverviewView() {
         {/* Right (4 cols): Interactive Unit Inspector (Rising Terms | Top Posts) */}
         <Card className="xl:col-span-4 p-3.5 sm:p-4 flex flex-col">
           <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5 mb-2.5">
-            <span className="font-mono text-[11px] font-semibold text-[var(--accent-text)]">
-              INSPECTOR
+            <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[var(--accent-text)]">
+              <span>INSPEKTOR</span>
+              <InfoTerm termKey="log2_rasio" />
             </span>
             <div
               className="inline-flex rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-0.5"
@@ -833,7 +913,7 @@ export function OverviewView() {
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                Rising Terms
+                Istilah Naik
               </button>
               <button
                 type="button"
@@ -847,7 +927,7 @@ export function OverviewView() {
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                Top Posts
+                Unggahan Teratas
               </button>
             </div>
           </div>
@@ -959,21 +1039,27 @@ export function OverviewView() {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
         {/* Left (5 cols): Radial Gauge Validasi Manual */}
         <Card className="lg:col-span-5 p-3.5 sm:p-4 flex flex-col justify-between gap-3">
-          <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[11px] font-semibold text-[var(--warn-text)]">
-                AUDIT_300
-              </span>
-              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                Validasi Manual Anotasi Buta
-              </h2>
+          <div className="space-y-1 border-b border-[var(--border-subtle)] pb-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-mono text-[11px] font-semibold text-[var(--warn-text)]">
+                  AUDIT_300
+                </span>
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                  Audit Manual: VADER Terlalu Optimistis
+                </h2>
+                <InfoTerm termKey="kappa" />
+              </div>
+              <Link
+                href="/explorer/#validasi-manual"
+                className="font-mono text-[11px] text-[var(--accent-text)] hover:underline shrink-0"
+              >
+                Matriks 3×3
+              </Link>
             </div>
-            <Link
-              href="/explorer/#validasi-manual"
-              className="font-mono text-[11px] text-[var(--accent-text)] hover:underline"
-            >
-              Matriks 3×3
-            </Link>
+            <p className="text-xs text-[var(--text-secondary)] leading-snug">
+              Artinya: VADER cocok dengan penilai manusia pada 51,7% sampel (&kappa; = 0,275), sehingga estimasi komentar positif manusia sebenarnya sekitar 33,8%.
+            </p>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-4">
@@ -1051,25 +1137,30 @@ export function OverviewView() {
 
         {/* Right (7 cols): Pipeline Health Sensors & Audit Timeline */}
         <Card className="lg:col-span-7 p-3.5 sm:p-4 flex flex-col justify-between gap-3">
-          <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[11px] font-semibold text-[var(--verified-text)]">
-                SENSORS_LOG
+          <div className="space-y-1 border-b border-[var(--border-subtle)] pb-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-mono text-[11px] font-semibold text-[var(--verified-text)]">
+                  AUDIT_DATA
+                </span>
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                  Mengapa Kami Menolak CSV Preprocessed dan Mengolah Ulang Data Mentah
+                </h2>
+              </div>
+              <span className="font-mono text-[10px] text-[var(--text-muted)] tabular-nums shrink-0">
+                {auditData.length} tahap audit
               </span>
-              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                Integritas Pipeline &amp; Log Audit Data (Prompt 1)
-              </h2>
             </div>
-            <span className="font-mono text-[10px] text-[var(--text-muted)] tabular-nums">
-              {auditData.length} tahap audit
-            </span>
+            <p className="text-xs text-[var(--text-secondary)] leading-snug">
+              Artinya: pembersihan ulang dari sumber mentah menyelamatkan kata negasi dan memastikan paritas 100% antara Spark dan MongoDB.
+            </p>
           </div>
 
           {/* 3 Compact Sensor Progress Bars */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2.5 space-y-1.5">
               <div className="flex justify-between font-mono text-[10px] tabular-nums">
-                <span className="text-[var(--text-muted)]">SILVER RETENTION</span>
+                <span className="text-[var(--text-muted)]">RETENSI SILVER</span>
                 <span className="font-semibold text-[var(--verified-text)]">
                   {fmtPct(retentionPct, 1)}
                 </span>
@@ -1087,7 +1178,7 @@ export function OverviewView() {
 
             <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2.5 space-y-1.5">
               <div className="flex justify-between font-mono text-[10px] tabular-nums">
-                <span className="text-[var(--text-muted)]">MONGODB PARITY</span>
+                <span className="text-[var(--text-muted)]">PARITAS MONGODB</span>
                 <span className="font-semibold text-[var(--verified-text)]">
                   100,0%
                 </span>
@@ -1101,8 +1192,11 @@ export function OverviewView() {
             </div>
 
             <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2.5 space-y-1.5">
-              <div className="flex justify-between font-mono text-[10px] tabular-nums">
-                <span className="text-[var(--text-muted)]">KRUSKAL-WALLIS</span>
+              <div className="flex justify-between items-center font-mono text-[10px] tabular-nums">
+                <span className="inline-flex items-center gap-1 text-[var(--text-muted)]">
+                  <span>KRUSKAL-WALLIS</span>
+                  <InfoTerm termKey="kruskal" />
+                </span>
                 <span className="font-semibold text-[var(--accent-text)]">
                   H={fmtDec(kruskalData.H, 2)}
                 </span>
@@ -1120,48 +1214,50 @@ export function OverviewView() {
           </div>
 
           {/* Real Factual Audit Event Timeline */}
-          <div className="space-y-1.5 font-mono text-[11px]">
-            <div className="flex items-start gap-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/65 px-2.5 py-1.5">
+          <div className="space-y-1.5 text-xs">
+            <div className="flex items-start gap-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/65 px-2.5 py-2">
               <AlertTriangle
                 className="h-3.5 w-3.5 text-[var(--warn-solid)] shrink-0 mt-0.5"
                 aria-hidden="true"
               />
-              <p className="text-[var(--text-secondary)] leading-snug">
-                <span className="font-semibold text-[var(--warn-text)]">
-                  [WARN]
+              <p className="text-[var(--text-secondary)] leading-relaxed">
+                <span className="font-mono text-[11px] font-semibold text-[var(--warn-text)]">
+                  [DITOLAK]
                 </span>{" "}
-                Preprocessed CSV (177,47 MB) ditolak: kemunculan kata negasi{" "}
-                <code className="text-[var(--text-primary)]">not</code> turun
-                20,65% &rarr; 1,78% (comment) &rarr; 0,00% (preprocessed).
+                File Preprocessed bawaan Kaggle (177,47 MB) membuang kata{" "}
+                <code className="font-mono text-[var(--text-primary)]">&apos;not&apos;</code>{" "}
+                (turun dari 20,65% ke 1,78%, lalu 0,00%), sehingga kalimat{" "}
+                <code className="font-mono text-[var(--text-primary)]">&quot;not good&quot;</code>{" "}
+                terbaca positif. Karena itu kami mengolah ulang teks mentah.
               </p>
             </div>
 
-            <div className="flex items-start gap-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/65 px-2.5 py-1.5">
+            <div className="flex items-start gap-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/65 px-2.5 py-2">
               <Info
                 className="h-3.5 w-3.5 text-[var(--accent-text)] shrink-0 mt-0.5"
                 aria-hidden="true"
               />
-              <p className="text-[var(--text-secondary)] leading-snug">
-                <span className="font-semibold text-[var(--accent-text)]">
-                  [INFO]
+              <p className="text-[var(--text-secondary)] leading-relaxed">
+                <span className="font-mono text-[11px] font-semibold text-[var(--accent-text)]">
+                  [AUDIT CSV]
                 </span>{" "}
-                Selisih parser CSV (pandas 223.174 vs Spark 223.168): 6 baris
-                pecah akibat karakter <code className="text-[var(--text-primary)]">\r</code>{" "}
-                pada <code className="text-[var(--text-primary)]">post_id=budoyb</code>; baris valid identik 223.168.
+                Selisih 223.174 baris (pandas/Worksheet) vs 223.168 (Spark) berasal dari 6 baris pecahan CSV rusak akibat karakter{" "}
+                <code className="font-mono text-[var(--text-primary)]">\r</code>{" "}
+                pada <code className="font-mono text-[var(--text-primary)]">post_id=budoyb</code>{" "}
+                yang tidak memiliki <code className="font-mono text-[var(--text-primary)]">post_id</code> valid.
               </p>
             </div>
 
-            <div className="flex items-start gap-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/65 px-2.5 py-1.5">
+            <div className="flex items-start gap-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/65 px-2.5 py-2">
               <CheckCircle2
                 className="h-3.5 w-3.5 text-[var(--verified-solid)] shrink-0 mt-0.5"
                 aria-hidden="true"
               />
-              <p className="text-[var(--text-secondary)] leading-snug">
-                <span className="font-semibold text-[var(--verified-text)]">
-                  [OK]
+              <p className="text-[var(--text-secondary)] leading-relaxed">
+                <span className="font-mono text-[11px] font-semibold text-[var(--verified-text)]">
+                  [VERIFIKASI DB]
                 </span>{" "}
-                2.987 dokumen post &amp; 201.496 komentar MongoDB 7.0.48 identik
-                dengan agregasi PySpark (waktu muat 0,60 dtk).
+                2.987 dokumen unggahan dan 201.496 komentar di MongoDB 7.0.48 identik 100% dengan agregasi tabel Gold PySpark (waktu muat 0,60 detik).
               </p>
             </div>
           </div>
@@ -1203,8 +1299,12 @@ export function OverviewView() {
                 </dd>
               </div>
             </dl>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Proporsi kemunculan melonjak dari{" "}
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+              Kemunculan melonjak sekitar{" "}
+              <strong className="font-mono text-[var(--text-primary)]">
+                {fmtInt(Math.round(Math.pow(2, selectedTerm.log2_rasio)))}× lipat
+              </strong>{" "}
+              (dari{" "}
               <strong className="font-mono text-[var(--text-primary)]">
                 {fmtPct(selectedTerm["prop_awal_%"], 3)}
               </strong>{" "}
@@ -1212,10 +1312,10 @@ export function OverviewView() {
               <strong className="font-mono text-[var(--text-primary)]">
                 {fmtPct(selectedTerm["prop_akhir_%"], 3)}
               </strong>
-              .{" "}
+              ).{" "}
               {selectedTerm.porsi_post_terbesar >= 0.35
-                ? "Porsi top-1 >= 35% menandakan lonjakan banyak terkonsentrasi pada sedikit utas spesifik."
-                : "Porsi top-1 rendah menandakan topik tersebar luas lintas banyak unggahan."}
+                ? "Terkonsentrasi di Sedikit Utas (porsi top-1 >= 35%), jadi lonjakan ini dipicu oleh beberapa unggahan viral saja."
+                : "Tersebar Luas di banyak unggahan sehingga mencerminkan pergeseran isu di seluruh komunitas."}
             </p>
             <div className="flex justify-end gap-2 pt-1">
               <Button variant="secondary" size="sm" onClick={() => setSelectedTerm(null)}>

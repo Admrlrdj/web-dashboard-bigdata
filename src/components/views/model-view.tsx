@@ -13,6 +13,7 @@ import skalabilitasRaw from "@/data/skalabilitas.json";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { FigureHeader } from "@/components/ui/figure-header";
+import { InfoTerm } from "@/components/ui/info-term";
 import {
   ErrorVsCompoundChart,
   ModelMetricCompareChart,
@@ -153,28 +154,55 @@ export function ModelView() {
   return (
     <div className="space-y-3.5">
       {/* Compact Command Header */}
-      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-0.5 min-w-0">
           <h1 className="text-lg sm:text-xl font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-tight">
-            Evaluasi Model MLlib &amp; Skalabilitas Apache Spark
+            LinearSVC Meniru Label VADER dengan Akurasi 84,67% dan 3,2× Lebih Cepat di JVM
           </h1>
-          <p className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
+          <p className="text-xs sm:text-[13px] text-[var(--text-secondary)] max-w-[78ch] leading-snug">
+            Kami melatih tiga algoritma Spark MLlib untuk mengklasifikasikan 159.891 komentar unik, lalu menguji ketahanan galat serta percepatan paralel dari 1 hingga 12 core.
+          </p>
+          <p className="font-mono text-[10px] text-[var(--text-muted)] tabular-nums">
             159.891 KOMENTAR UNIK · 51.319 FITUR TF-IDF · SPLIT 80:20 PER POST · 3 SEED (42, 123, 2026)
           </p>
         </div>
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0 pt-0.5">
           <Badge tone="accent">BEST: LINEARSVC 84,67%</Badge>
-          <Badge tone="verified">JVM 76.211 /DTK</Badge>
+          <Badge tone="verified">JVM 76.210 /DTK</Badge>
         </div>
       </div>
+
+      {/* Role Clarity Callout: VADER vs LinearSVC */}
+      <section aria-label="Perbedaan peran VADER dan LinearSVC">
+        <Card className="p-3 sm:p-3.5 border-s-2 border-s-[var(--accent-solid)] bg-[var(--bg-surface)] space-y-2">
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.05em] text-[var(--accent-text)]">
+            Pembedaan Penting · Peran VADER vs Model LinearSVC
+          </p>
+          <p className="text-xs sm:text-[13px] text-[var(--text-primary)] leading-relaxed">
+            <strong>VADER</strong> berperan sebagai pembuat label otomatis awal berbasis kamus (karena korpus Reddit mentah belum memiliki label sentimen). <strong>LinearSVC</strong> adalah model machine learning Spark MLlib yang kami latih untuk meniru keputusan VADER secara cepat langsung di JVM pada kecepatan{" "}
+            <strong className="font-mono">76.210 komentar/detik</strong> (3,2× lebih cepat daripada menjalankan VADER pandas UDF di Spark).
+          </p>
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <InfoTerm termKey="vader" label="Apa itu Skor VADER?" />
+            <InfoTerm termKey="models" label="Beda 3 Model MLlib" />
+            <InfoTerm termKey="post_split" label="Kenapa Split per post_id?" />
+          </div>
+        </Card>
+      </section>
 
       {/* Section 1: 3-Seed Model Comparison with Interactive Metric Switcher */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-start">
         <Card className="xl:col-span-7 p-3.5 sm:p-4 space-y-3">
           <FigureHeader
             code="ML_01"
-            title="Perbandingan 3 Model Spark MLlib (Rata-rata ± SD, 3 Seed)"
-            subtitle="Pilih metrik untuk membandingkan LinearSVC, Logistic Regression, dan Naive Bayes."
+            title={
+              <span className="inline-flex items-center gap-1.5 flex-wrap">
+                <span>LinearSVC Unggul atas Logistic Regression dan Naive Bayes</span>
+                <InfoTerm termKey="f1_auc" />
+              </span>
+            }
+            subtitle="Artinya: LinearSVC meraih akurasi 84,67% dan F1-Makro 0,8029 (ROC-AUC 0,8788), menjaga deteksi komentar negatif tetap kuat meski jumlah kelas tidak seimbang."
+            techMeta="Rata-rata ± SD lintas 3 seed (42, 123, 2026) · bobot kelas seimbang (negatif 1,875; positif 0,682)."
             actions={
               <div
                 className="inline-flex flex-wrap rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-0.5"
@@ -286,14 +314,24 @@ export function ModelView() {
           <FigureHeader
             code="ML_02"
             title={
-              seedPanelTab === "seeds"
-                ? "Stabilitas 3 Seed (42, 123, 2026)"
-                : "Tuning Hyperparameter (Seed 42)"
+              seedPanelTab === "seeds" ? (
+                <span className="inline-flex items-center gap-1.5 flex-wrap">
+                  <span>Kinerja Stabil Lintas 3 Seed Acak Unggahan</span>
+                  <InfoTerm termKey="post_split" />
+                </span>
+              ) : (
+                "Pemilihan Hyperparameter pada Data Validasi"
+              )
             }
             subtitle={
               seedPanelTab === "seeds"
-                ? "SD F1-Makro LinearSVC hanya 0,0006 lintas 3 acak unggahan."
-                : "Validasi 80:20 memilih regParam 0,001 untuk LinearSVC."
+                ? "Artinya: simpangan baku F1-Makro hanya 0,0006, menandakan hasil tidak bergantung pada kebetulan pembagian data."
+                : "Artinya: parameter regParam = 0,001 memberi keseimbangan terbaik tanpa overfitting pada data uji."
+            }
+            techMeta={
+              seedPanelTab === "seeds"
+                ? "Split 80:20 per post_id pada seed 42, 123, dan 2026."
+                : "Validasi internal 80:20 pada data latih seed 42 (* = terpilih)."
             }
             actions={
               <div
@@ -428,8 +466,9 @@ export function ModelView() {
         <Card className="lg:col-span-7 p-3.5 sm:p-4">
           <FigureHeader
             code="ML_03"
-            title="Confusion Matrix Interaktif LinearSVC (Seed 42 · n=30.616)"
-            subtitle="Klik sel (TP/TN/FP/FN) untuk menyorot zona galat terkait pada grafik |compound| di samping."
+            title="Confusion Matrix Interaktif: Sebaran Prediksi Tepat dan Keliru"
+            subtitle="Artinya: klik sel TP, TN, FP, atau FN untuk melihat zona skor VADER tempat kesalahan tersebut paling banyak muncul pada grafik di samping."
+            techMeta="LinearSVC Seed 42 · n = 30.616 komentar uji · regParam = 0,001."
             actions={
               <div
                 className="inline-flex rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-0.5"
@@ -635,11 +674,12 @@ export function ModelView() {
         <Card className="lg:col-span-5 p-3.5 sm:p-4">
           <FigureHeader
             code="ML_04"
-            title="Tingkat Galat SVM menurut Kekuatan |compound|"
-            subtitle={
+            title="Kesalahan Model Menumpuk di Zona Abu-Abu (35,3%), Turun ke 4,8% di Polar Kuat"
+            subtitle="Kesalahan model menumpuk (35,3%) pada komentar abu-abu di dekat ambang netral, dan turun drastis jadi 4,8% pada komentar yang sangat positif/negatif."
+            techMeta={
               activeDesc.zone === "boundary"
-                ? "Menyorot zona ambang (0,049-0,25] tempat FP/FN terbanyak terjadi (35,28%)."
-                : "Menyorot zona polar kuat (0,75-1,0] dengan akurasi > 95% (galat hanya 4,76%)."
+                ? "Sorotan aktif: zona ambang |compound| (0,049-0,25] tempat mayoritas FP/FN terjadi."
+                : "Sorotan aktif: zona polar kuat |compound| (0,75-1,0] dengan ketepatan > 95%."
             }
             actions={
               <Badge tone={activeDesc.zone === "boundary" ? "negative" : "verified"}>
@@ -672,8 +712,14 @@ export function ModelView() {
         <Card className="p-3.5 sm:p-4">
           <FigureHeader
             code="ML_05"
-            title="Top Bobot Fitur TF-IDF LinearSVC (Unigram & Bigram Negasi)"
-            subtitle="Gunakan filter Unigram/Bigram untuk memisahkan kontribusi frasa negasi seperti 'not great', 'not good', 'don't appreciate', dan 'without worrying'."
+            title={
+              <span className="inline-flex items-center gap-1.5 flex-wrap">
+                <span>Frasa Negasi Bigram Terjaga Utuh Sebagai Penanda Arah Sentimen</span>
+                <InfoTerm termKey="tfidf" />
+              </span>
+            }
+            subtitle="Artinya: karena kami menolak CSV Preprocessed dan mempertahankan kata negasi, bigram seperti 'not great', 'not good', 'don't appreciate', dan 'without worrying' langsung terdeteksi dengan bobot besar."
+            techMeta="51.319 fitur TF-IDF unigram + bigram (minDF=5) · pakai tombol Unigram atau Bigram untuk memisahkan kontribusi fitur."
             actions={
               <div
                 className="inline-flex rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-0.5"
@@ -729,8 +775,9 @@ export function ModelView() {
         <Card className="lg:col-span-5 p-3.5 sm:p-4 space-y-3">
           <FigureHeader
             code="SPK_01"
-            title="Throughput Pelabelan 201.496 Komentar"
-            subtitle="TF-IDF + SVM JVM 3,2× lebih cepat dari VADER pandas UDF & 13,7× dari Python tunggal."
+            title="Inferensi LinearSVC JVM 3,2× Lebih Cepat dari VADER Spark"
+            subtitle="Artinya: setelah dilatih, LinearSVC memproses 201.496 komentar dalam 2,6 detik (76.210 kom/dtk), dibanding 8,5 detik di Spark VADER UDF dan 36,1 detik di Python tunggal (13,7× lebih lambat)."
+            techMeta="Benchmark pelabelan penuh 201.496 komentar · Spark 4.0.1 local[12] vs Python 1 proses."
           />
           <ThroughputChart data={throughputData} />
 
@@ -764,8 +811,14 @@ export function ModelView() {
         <Card className="lg:col-span-7 p-3.5 sm:p-4 space-y-3">
           <FigureHeader
             code="SPK_02"
-            title="Skalabilitas Spark W1 vs W2 pada 1-12 Inti Logis"
-            subtitle="W1 (VADER UDF) naik hingga 4,34× di 12 inti; W2 (TF-IDF + SVM iteratif) memuncak 1,51× di 2 inti lalu turun akibat overhead shuffle."
+            title={
+              <span className="inline-flex items-center gap-1.5 flex-wrap">
+                <span>VADER Paralel Melesat 4,34× pada 12 Core, SVM Tanpa Cache Melambat Setelah 2 Core</span>
+                <InfoTerm termKey="speedup" />
+              </span>
+            }
+            subtitle="Pelabelan VADER makin cepat hingga 4,34× pada 12 core, sedangkan pelatihan TF-IDF + SVM tanpa cache melambat setelah 2 core akibat hitung ulang fitur dan overhead partisi lokal (berbanding 15,2 detik saat fitur di-cache)."
+            techMeta="Uji skalabilitas kuat 1, 2, 4, 8, 12 core logis · W1 = pelabelan VADER UDF; W2 = pipeline TF-IDF + SVM tanpa cache."
             actions={
               <div
                 className="inline-flex rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-0.5"

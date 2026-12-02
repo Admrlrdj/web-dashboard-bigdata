@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { FigureHeader } from "@/components/ui/figure-header";
 import { EmptyState, LoadingState } from "@/components/ui/empty-state";
 import { ModalDialog } from "@/components/ui/dialog";
+import { InfoTerm } from "@/components/ui/info-term";
 import { RadialValidationGauge } from "@/components/charts/overview-charts";
 import {
   fmtDec,
@@ -245,13 +246,16 @@ export function ExplorerView() {
   return (
     <div className="space-y-3.5">
       {/* Compact Command Header */}
-      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-0.5 min-w-0">
           <h1 className="text-lg sm:text-xl font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-tight">
-            Post Explorer (2.987 Unggahan) &amp; Validasi Manual 300 Komentar
+            Audit 300 Sampel Manual &amp; Eksplorasi 2.987 Unggahan Sumber
           </h1>
-          <p className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
-            GOLD_POST_TABLE · BLIND_ANNOTATION_SEED42 · baris padat ~42px dengan inline sentiment bar
+          <p className="text-xs sm:text-[13px] text-[var(--text-secondary)] max-w-[78ch] leading-snug">
+            Kami menguji kejujuran label otomatis VADER terhadap anotasi manusia secara buta, lalu membuka seluruh 2.987 unggahan agar setiap temuan bisa diaudit langsung.
+          </p>
+          <p className="font-mono text-[10px] text-[var(--text-muted)] tabular-nums">
+            GOLD_POST_TABLE (2.987 unggahan) · BLIND_ANNOTATION_SEED42 (n = 300; 100 per kelas VADER)
           </p>
         </div>
         <Button
@@ -268,13 +272,25 @@ export function ExplorerView() {
 
       {/* Compact Manual Validation 300-Comment Bento Panel */}
       <section id="validasi-manual" aria-label="Ringkasan validasi manual 300 komentar">
-        <Card className="p-3.5 sm:p-4">
+        <Card className="p-3.5 sm:p-4 space-y-3">
           <FigureHeader
             code="VAL_300"
-            title="Audit Validasi Manual Anotasi Buta (300 Sampel Uji Seed 42)"
-            subtitle="100 komentar per label VADER. Kesepakatan VADER vs manusia rendah (51,7%; κ = 0,275) karena banyak komentar teknis netral dilabeli positif."
+            title={
+              <span className="inline-flex items-center gap-1.5 flex-wrap">
+                <span>Audit 300 Sampel Manual: VADER Terlalu Optimistis pada Diskusi Teknis</span>
+                <InfoTerm termKey="kappa" />
+              </span>
+            }
+            subtitle="Akurasi VADER terhadap penilaian manusia hanya 51,7% (κ = 0,275). Komentar teknis yang memuat kata seperti 'good', 'thanks', atau 'smart' sering dianggap positif oleh VADER padahal netral atau bernada kritik/sindiran, sehingga estimasi opini positif manusia sebenarnya sekitar 33,8% (bukan 58,77%)."
+            techMeta="Sampel berstrata buta seed 42 (100 positif, 100 netral, 100 negatif VADER) · precision VADER Positif 42,0%, Netral 68,0%, Negatif 45,0%."
             actions={<Badge tone="warning">KAPPA 0,275</Badge>}
+            className="mb-0"
           />
+
+          <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/75 px-3 py-2 text-xs text-[var(--text-secondary)] leading-relaxed">
+            <strong className="text-[var(--text-primary)]">Artinya bagi presentasi ini:</strong>{" "}
+            tren tahunan dan uji korelasi di dashboard ini mengukur polaritas berbasis kamus VADER, bukan emosi absolut manusia. Pada subset non-netral (n = 144), model LinearSVC mencatat akurasi 61,8% (&kappa; = 0,249), sedikit di atas VADER (60,4%; &kappa; = 0,210).
+          </div>
 
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-center">
             {/* Radial Gauge + Compact Stat Cells (5 cols) */}
@@ -412,6 +428,23 @@ export function ExplorerView() {
       {/* Dense ~42px Post Explorer Table */}
       <section aria-label="Tabel eksplorasi unggahan Reddit">
         <Card className="p-3.5 sm:p-4 space-y-3">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--border-subtle)] pb-2.5">
+            <div className="space-y-0.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-[11px] font-semibold text-[var(--accent-text)]">
+                  EXP_2987
+                </span>
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                  Telusuri 2.987 Unggahan Sumber Reddit
+                </h2>
+                <InfoTerm termKey="vader" label="Skor Emosi VADER" />
+              </div>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Cari kata kunci topik (ChatGPT, Getty, layoffs), pilih filter cepat, atau urutkan kolom untuk memeriksa bukti utas asli.
+              </p>
+            </div>
+          </div>
+
           {/* Compact Search + Quick-Filter Chips Toolbar */}
           <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
             <div className="relative flex-1 max-w-md">
@@ -521,7 +554,7 @@ export function ExplorerView() {
                             onClick={() => toggleSort("year")}
                             className="inline-flex items-center gap-1 hover:text-[var(--text-primary)]"
                           >
-                            <span>Thn</span>
+                            <span>Tahun</span>
                             {renderSortIcon("year")}
                           </button>
                         </th>
@@ -554,14 +587,14 @@ export function ExplorerView() {
                                 : "descending"
                               : "none"
                           }
-                          className="py-2 px-2 text-end"
+                          className="py-2 px-2 text-end whitespace-nowrap"
                         >
                           <button
                             type="button"
                             onClick={() => toggleSort("upvoteRatio")}
                             className="inline-flex items-center gap-1 hover:text-[var(--text-primary)]"
                           >
-                            <span>Upvote</span>
+                            <span>Rasio Upvote</span>
                             {renderSortIcon("upvoteRatio")}
                           </button>
                         </th>
@@ -574,14 +607,14 @@ export function ExplorerView() {
                                 : "descending"
                               : "none"
                           }
-                          className="py-2 px-2 text-end"
+                          className="py-2 px-2 text-end whitespace-nowrap"
                         >
                           <button
                             type="button"
                             onClick={() => toggleSort("nAnalyzed")}
                             className="inline-flex items-center gap-1 hover:text-[var(--text-primary)]"
                           >
-                            <span>Silver</span>
+                            <span>Jml Komentar</span>
                             {renderSortIcon("nAnalyzed")}
                           </button>
                         </th>
@@ -594,19 +627,22 @@ export function ExplorerView() {
                                 : "descending"
                               : "none"
                           }
-                          className="py-2 px-2 text-start min-w-[130px]"
+                          className="py-2 px-2 text-start min-w-[140px] whitespace-nowrap"
                         >
                           <button
                             type="button"
                             onClick={() => toggleSort("compound")}
                             className="inline-flex items-center gap-1 hover:text-[var(--text-primary)]"
                           >
-                            <span>Sentimen Bar / Cmp</span>
+                            <span>Skor Emosi VADER</span>
                             {renderSortIcon("compound")}
                           </button>
                         </th>
+                        <th scope="col" className="py-2 px-2 text-start whitespace-nowrap">
+                          Sentimen Dominan
+                        </th>
                         <th scope="col" className="py-2 ps-2 text-end">
-                          Aksi
+                          Rincian
                         </th>
                       </tr>
                     </thead>
@@ -678,7 +714,16 @@ export function ExplorerView() {
                                 </div>
                               ) : (
                                 <span className="font-mono text-[10px] text-[var(--text-muted)]">
-                                  tanpa silver
+                                  tanpa komentar bersih
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-1.5 px-2 whitespace-nowrap">
+                              {post.nAnalyzed > 0 ? (
+                                <SentimentBadge sentiment={post.dominant} />
+                              ) : (
+                                <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                                  –
                                 </span>
                               )}
                             </td>
@@ -689,7 +734,7 @@ export function ExplorerView() {
                                 onClick={() => setSelectedPost(post)}
                                 aria-label={`Lihat rincian unggahan ${post.title}`}
                               >
-                                Detail
+                                Rincian
                               </Button>
                             </td>
                           </tr>

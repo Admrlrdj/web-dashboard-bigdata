@@ -9,8 +9,10 @@ import {
   Filter,
   LayoutDashboard,
   Menu,
+  MessageSquareText,
   PanelLeftClose,
   PanelLeftOpen,
+  Presentation,
   RotateCcw,
   ScatterChart,
   Search,
@@ -34,6 +36,7 @@ import { Button } from "@/components/ui/button";
 import { useGlobalFilters } from "./filter-context";
 import { ThemeToggle } from "./theme-toggle";
 import { CommandPalette } from "./command-palette";
+import { PresentationBar, PresentationQaDialog } from "./presentation-bar";
 
 const trenPayload = trenRaw as TrenTahunanPayload;
 const metadata = metadataRaw as MetadataPayload;
@@ -137,9 +140,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     yearMin,
     yearMax,
     isDefault,
+    presentationMode,
     toggleSubreddit,
     setYearRange,
     setCommandOpen,
+    setPresentationMode,
+    setQaOpen,
     resetFilters,
   } = useGlobalFilters();
 
@@ -524,11 +530,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => setCommandOpen(true)}
                 aria-label="Buka pencarian cepat Command Palette (Ctrl+K)"
-                className="flex items-center justify-between gap-2 h-8 min-w-0 flex-1 sm:flex-initial sm:w-56 xl:w-64 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] transition-[border-color,color] duration-150"
+                className="flex items-center justify-between gap-2 h-8 min-w-0 flex-1 sm:flex-initial sm:w-48 xl:w-44 2xl:w-60 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] transition-[border-color,color] duration-150"
               >
-                <span className="flex items-center gap-2 min-w-0">
+                <span className="flex items-center gap-1.5 min-w-0">
                   <Search className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
-                  <span className="truncate">Cari 2.987 post / rute...</span>
+                  <span className="truncate">Cari post / rute...</span>
                 </span>
                 <kbd className="hidden sm:inline-flex items-center rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-secondary)] shrink-0">
                   CTRL K
@@ -657,6 +663,35 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 />
                 <span>BATCH VERIFIED</span>
               </span>
+
+              {/* Mode Presentasi Toggle */}
+              <Button
+                variant={presentationMode ? "primary" : "subtle"}
+                size="sm"
+                onClick={() => setPresentationMode((prev) => !prev)}
+                aria-pressed={presentationMode}
+                aria-label="Aktifkan atau nonaktifkan Mode Presentasi 5 Babak"
+                title="Mode Presentasi (5 Babak & Panduan Q&A)"
+                className="h-8 px-2.5 shrink-0"
+              >
+                <Presentation className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden md:inline text-xs">
+                  {presentationMode ? "Presentasi: ON" : "Mode Presentasi"}
+                </span>
+              </Button>
+
+              {/* Quick Q&A Button */}
+              <Button
+                variant="subtle"
+                size="sm"
+                onClick={() => setQaOpen(true)}
+                aria-label="Buka Catatan Presentasi dan Q&A Penguji"
+                title="Catatan Presentasi & Q&A Penguji"
+                className="hidden sm:inline-flex h-8 px-2 shrink-0"
+              >
+                <MessageSquareText className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
+                <span className="hidden 2xl:inline text-xs">Q&amp;A</span>
+              </Button>
 
               {/* Export Snapshot Dropdown */}
               <div ref={exportMenuRef} className="relative">
@@ -812,6 +847,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           tabIndex={-1}
           className="flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-4 lg:px-5 py-3.5 sm:py-4 pb-6 min-w-0 focus:outline-none"
         >
+          <PresentationBar />
           {children}
         </main>
 
@@ -865,6 +901,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
       {/* Command Palette Dialog (Ctrl+K) */}
       <CommandPalette />
+
+      {/* Presentation Notes & Examiner Q&A Dialog */}
+      <PresentationQaDialog />
     </div>
   );
 }

@@ -15,11 +15,15 @@ interface GlobalFilterContextValue {
   isDefault: boolean;
   explorerQuery: string;
   commandOpen: boolean;
+  presentationMode: boolean;
+  qaOpen: boolean;
   toggleSubreddit: (sub: SubredditKey) => void;
   setSubreddits: (subs: SubredditKey[]) => void;
   setYearRange: (min: number, max: number) => void;
   setExplorerQuery: (q: string) => void;
   setCommandOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setPresentationMode: React.Dispatch<React.SetStateAction<boolean>>;
+  setQaOpen: React.Dispatch<React.SetStateAction<boolean>>;
   resetFilters: () => void;
 }
 
@@ -37,6 +41,8 @@ export function GlobalFilterProvider({
   const [yearMax, setYearMax] = React.useState<number>(YEAR_MAX_BOUND);
   const [explorerQuery, setExplorerQuery] = React.useState<string>("");
   const [commandOpen, setCommandOpen] = React.useState<boolean>(false);
+  const [presentationMode, setPresentationMode] = React.useState<boolean>(false);
+  const [qaOpen, setQaOpen] = React.useState<boolean>(false);
 
   const toggleSubreddit = React.useCallback((sub: SubredditKey) => {
     setSubredditsState((prev) => {
@@ -84,11 +90,15 @@ export function GlobalFilterProvider({
       isDefault,
       explorerQuery,
       commandOpen,
+      presentationMode,
+      qaOpen,
       toggleSubreddit,
       setSubreddits,
       setYearRange,
       setExplorerQuery,
       setCommandOpen,
+      setPresentationMode,
+      setQaOpen,
       resetFilters,
     }),
     [
@@ -98,6 +108,8 @@ export function GlobalFilterProvider({
       isDefault,
       explorerQuery,
       commandOpen,
+      presentationMode,
+      qaOpen,
       toggleSubreddit,
       setSubreddits,
       setYearRange,

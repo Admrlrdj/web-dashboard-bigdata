@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FigureHeader } from "@/components/ui/figure-header";
 import { EmptyState } from "@/components/ui/empty-state";
+import { InfoTerm } from "@/components/ui/info-term";
 import {
   RisingTermsChart,
   YearlyTrendChart,
@@ -50,6 +51,22 @@ function getTermTag(
   if (GENAI_TERMS.has(term)) return { label: "AI Generatif", tone: "accent" };
   if (SOCIAL_TERMS.has(term)) return { label: "Isu Sosial", tone: "warning" };
   return { label: "Utas Spesifik", tone: "neutral" };
+}
+
+function getSubredditTrendNote(sub: string): string {
+  if (sub === "artificial") {
+    return "Skor rata-rata naik tipis sejak 2017, tetapi komentar negatif tetap melonjak ke 21,9% pada 2023.";
+  }
+  if (sub === "MachineLearning") {
+    return "Sentimen cenderung turun tipis per tahun dan komentar negatif naik dari 19,0% (2022) ke 23,1% (2023).";
+  }
+  return "Penurunan sentimen paling konsisten di antara ketiga komunitas; negatif mencapai 22,7% pada 2023.";
+}
+
+function fmtFoldMultiplier(log2Ratio: number): string {
+  const fold = Math.pow(2, log2Ratio);
+  if (fold >= 10) return `~${fmtInt(Math.round(fold))}×`;
+  return `~${fmtDec(fold, 1)}×`;
 }
 
 export function TrendsView() {
@@ -101,13 +118,16 @@ export function TrendsView() {
   return (
     <div className="space-y-3.5">
       {/* Compact Command Header */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-0.5 min-w-0">
           <h1 className="text-lg sm:text-xl font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-tight">
-            Tren Sentimen Tahunan &amp; Lonjakan Topik 2022-2023
+            Komentar Negatif Naik Serentak di 2023 Saat ChatGPT dan Isu Hak Cipta Muncul
           </h1>
-          <p className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
-            TEMPORAL_VADER · 2013-2021 (136.686 kom) vs 2022-2023 (64.810 kom) · filter {yearMin}-{yearMax}
+          <p className="text-xs sm:text-[13px] text-[var(--text-secondary)] max-w-[78ch] leading-snug">
+            Kami memetakan arah opini tahunan di tiga subreddit dan mengukur istilah yang melonjak pada 2022-2023 dibanding periode 2013-2021.
+          </p>
+          <p className="font-mono text-[10px] text-[var(--text-muted)] tabular-nums">
+            TEMPORAL_VADER · 2013-2021 (136.686 kom) vs 2022-2023 (64.810 kom) · ambang &ge;{fmtInt(minCommentsYear)} kom/thn · filter {yearMin}-{yearMax}
           </p>
         </div>
 
@@ -142,7 +162,16 @@ export function TrendsView() {
       </div>
 
       {/* Dense Spearman Monotonicity Telemetry Strip */}
-      <section aria-label="Uji monotonisitas tren Spearman">
+      <section aria-label="Uji monotonisitas tren Spearman" className="space-y-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-1.5 font-medium text-[var(--text-secondary)]">
+            <span>Arah Tren Jangka Panjang:</span>
+            <InfoTerm termKey="spearman" label="Korelasi Spearman (Tahun vs Compound)" />
+          </div>
+          <span className="font-mono text-[10px] text-[var(--text-muted)]">
+            Nilai positif = naik tipis tiap tahun · nilai negatif = makin kritis tiap tahun
+          </span>
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {visibleUjiTren.map((u) => {
             const meta = SUBREDDIT_META[u.subreddit];
@@ -159,7 +188,7 @@ export function TrendsView() {
                     {meta.label}
                   </span>
                   <Badge tone={isNeg ? "negative" : "positive"}>
-                    {isNeg ? "MENURUN" : "NAIK TIPIS"}
+                    {isNeg ? "MAKIN KRITIS" : "NAIK TIPIS"}
                   </Badge>
                 </div>
                 <div className="flex items-baseline justify-between gap-2">
@@ -170,6 +199,9 @@ export function TrendsView() {
                     p={fmtPValue(u.p)} · n={fmtInt(u.n)}
                   </span>
                 </div>
+                <p className="text-[11px] leading-snug text-[var(--text-secondary)]">
+                  {getSubredditTrendNote(u.subreddit)}
+                </p>
               </Card>
             );
           })}
@@ -183,8 +215,14 @@ export function TrendsView() {
             <Card className="p-3.5 sm:p-4">
               <FigureHeader
                 code="TRN_01A"
-                title="Proporsi Komentar Positif per Tahun (%)"
-                subtitle={`Subreddit-tahun dengan >= ${fmtInt(minCommentsYear)} komentar pada rentang ${yearMin}-${yearMax}.`}
+                title={
+                  <span className="inline-flex items-center gap-1.5 flex-wrap">
+                    <span>Proporsi Positif VADER Landai di Kisaran 54%-63%</span>
+                    <InfoTerm termKey="vader" />
+                  </span>
+                }
+                subtitle="Artinya: label positif masih mayoritas, tetapi tidak lagi naik di akhir periode. Filter minimum menjaga tahun bersampel kecil tidak mendistorsi garis."
+                techMeta={`Subreddit-tahun dengan >= ${fmtInt(minCommentsYear)} komentar · rentang ${yearMin}-${yearMax} · ambang compound >= +0,05.`}
               />
               <YearlyTrendChart
                 rows={filteredTrend}
@@ -208,8 +246,9 @@ export function TrendsView() {
             <Card className="p-3.5 sm:p-4">
               <FigureHeader
                 code="TRN_01B"
-                title="Proporsi Komentar Negatif per Tahun (%)"
-                subtitle="Lonjakan negatif serentak pada 2023 (21,9% s.d. 23,1%) di ketiga komunitas."
+                title="Komentar Negatif Melonjak Serentak pada 2023 (21,9% hingga 23,1%)"
+                subtitle="Artinya: rilis AI generatif memicu lonjakan kritik soal hak cipta, pekerjaan, dan akurasi model di ketiga komunitas secara bersamaan."
+                techMeta={`Ambang VADER compound <= -0,05 · r/artificial 21,9%, r/datascience 22,7%, r/MachineLearning 23,1% (2023).`}
               />
               <YearlyTrendChart
                 rows={filteredTrend}
@@ -248,8 +287,14 @@ export function TrendsView() {
         <Card className="p-3.5 sm:p-4 space-y-3.5">
           <FigureHeader
             code="TRN_02"
-            title="Lonjakan Istilah 2022-2023 vs 2013-2021 (Klik Batang / Baris untuk Inspeksi)"
-            subtitle="Sorot istilah untuk memeriksa sebaran post, dominasi top-1 utas, dan lompat langsung ke Explorer."
+            title={
+              <span className="inline-flex items-center gap-1.5 flex-wrap">
+                <span>AI Generatif Menyebar Luas, Sebagian Istilah Hak Cipta Terkonsentrasi di Sedikit Utas</span>
+                <InfoTerm termKey="log2_rasio" />
+              </span>
+            }
+            subtitle="Artinya: kata 'chatgpt' melonjak ~507× lipat (0,002% ke 1,483%) di 143 unggahan, sedangkan kata seperti 'getty' (50,5%) atau 'cumulative' (81,5%) didominasi satu utas viral."
+            techMeta="Perbandingan proporsi dokumen 2022-2023 (64.810 kom) vs 2013-2021 (136.686 kom) · klik batang atau baris untuk inspeksi."
             actions={
               <div
                 className="inline-flex flex-wrap items-center gap-0.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-0.5"
@@ -290,25 +335,48 @@ export function TrendsView() {
               aria-label={`Inspektor istilah ${activeTerm.istilah}`}
               className="rounded-md border border-[var(--accent-border)] bg-[var(--accent-soft)]/55 p-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3"
             >
-              <div className="flex flex-wrap items-center gap-3 min-w-0">
-                <span className="font-mono text-sm font-bold text-[var(--text-primary)]">
-                  &ldquo;{activeTerm.istilah}&rdquo;
-                </span>
-                <Badge tone={getTermTag(activeTerm.istilah).tone}>
-                  {getTermTag(activeTerm.istilah).label}
-                </Badge>
-                <span className="font-mono text-xs tabular-nums text-[var(--accent-text)] font-semibold">
-                  log2 +{fmtDec(activeTerm.log2_rasio, 3)}
-                </span>
-                <span className="font-mono text-xs tabular-nums text-[var(--text-secondary)]">
-                  {fmtInt(activeTerm.df_awal)} &rarr; {fmtInt(activeTerm.df_akhir)} kom ({fmtPct(activeTerm["prop_awal_%"], 3)} &rarr; {fmtPct(activeTerm["prop_akhir_%"], 3)})
-                </span>
-                <span className="font-mono text-xs tabular-nums text-[var(--text-secondary)]">
-                  Sebaran: <strong className="text-[var(--text-primary)]">{fmtInt(activeTerm.n_post_akhir)} post</strong> · Top-1:{" "}
-                  <strong className={activeTerm.porsi_post_terbesar >= 0.35 ? "text-[var(--warn-text)]" : "text-[var(--verified-text)]"}>
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-sm font-bold text-[var(--text-primary)]">
+                    &ldquo;{activeTerm.istilah}&rdquo;
+                  </span>
+                  <Badge tone={getTermTag(activeTerm.istilah).tone}>
+                    {getTermTag(activeTerm.istilah).label}
+                  </Badge>
+                  {activeTerm.porsi_post_terbesar >= 0.35 ? (
+                    <Badge tone="warning">Terkonsentrasi di Sedikit Utas</Badge>
+                  ) : (
+                    <Badge tone="verified">Tersebar Luas</Badge>
+                  )}
+                  <span className="font-mono text-xs tabular-nums text-[var(--accent-text)] font-semibold">
+                    {fmtFoldMultiplier(activeTerm.log2_rasio)} lipat (log2 +{fmtDec(activeTerm.log2_rasio, 3)})
+                  </span>
+                </div>
+                <p className="text-xs text-[var(--text-secondary)] leading-snug">
+                  Naik dari{" "}
+                  <strong className="font-mono text-[var(--text-primary)]">
+                    {fmtPct(activeTerm["prop_awal_%"], 3)}
+                  </strong>{" "}
+                  ({fmtInt(activeTerm.df_awal)} kom) menjadi{" "}
+                  <strong className="font-mono text-[var(--text-primary)]">
+                    {fmtPct(activeTerm["prop_akhir_%"], 3)}
+                  </strong>{" "}
+                  ({fmtInt(activeTerm.df_akhir)} kom) di{" "}
+                  <strong className="font-mono text-[var(--text-primary)]">
+                    {fmtInt(activeTerm.n_post_akhir)} unggahan
+                  </strong>{" "}
+                  (porsi utas terbesar:{" "}
+                  <strong
+                    className={
+                      activeTerm.porsi_post_terbesar >= 0.35
+                        ? "font-mono text-[var(--warn-text)]"
+                        : "font-mono text-[var(--verified-text)]"
+                    }
+                  >
                     {fmtPct(activeTerm.porsi_post_terbesar * 100, 1)}
                   </strong>
-                </span>
+                  ).
+                </p>
               </div>
               <Button
                 variant="primary"
@@ -339,11 +407,11 @@ export function TrendsView() {
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <span className="h-2 w-2 rounded-[2px] bg-[var(--accent-solid)]" aria-hidden="true" />
-                  Tersebar luas (&lt;35%)
+                  Tersebar luas (&lt;35% di 1 utas)
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <span className="h-2 w-2 rounded-[2px] bg-[var(--series-ml)]" aria-hidden="true" />
-                  Dominan 1 utas (&ge;35%)
+                  Terkonsentrasi (&ge;35% di 1 utas)
                 </span>
               </div>
             </div>
@@ -360,19 +428,16 @@ export function TrendsView() {
                         Kategori
                       </th>
                       <th scope="col" className="py-2 px-2 text-end">
-                        2013-2021
+                        Proporsi Awal → Akhir
                       </th>
                       <th scope="col" className="py-2 px-2 text-end">
-                        2022-2023
+                        Lonjakan (× / log2)
                       </th>
                       <th scope="col" className="py-2 px-2 text-end">
-                        log2
-                      </th>
-                      <th scope="col" className="py-2 px-2 text-end">
-                        Post
+                        Jml Utas
                       </th>
                       <th scope="col" className="py-2 ps-2 text-end">
-                        Top-1
+                        Sebaran Top-1
                       </th>
                     </tr>
                   </thead>
@@ -400,22 +465,33 @@ export function TrendsView() {
                               {item.istilah}
                             </button>
                           </td>
-                          <td className="py-2 px-2">
+                          <td className="py-2 px-2 whitespace-nowrap">
                             <Badge tone={tag.tone}>{tag.label}</Badge>
                           </td>
-                          <td className="py-2 px-2 text-end font-mono tabular-nums text-[var(--text-secondary)]">
-                            {fmtInt(item.df_awal)}
+                          <td className="py-2 px-2 text-end font-mono tabular-nums whitespace-nowrap">
+                            <span className="text-[var(--text-muted)]">
+                              {fmtPct(item["prop_awal_%"], 3)}
+                            </span>{" "}
+                            <span className="text-[var(--text-muted)]">&rarr;</span>{" "}
+                            <span className="font-medium text-[var(--text-primary)]">
+                              {fmtPct(item["prop_akhir_%"], 3)}
+                            </span>
+                            <span className="block text-[10px] text-[var(--text-muted)]">
+                              {fmtInt(item.df_awal)} &rarr; {fmtInt(item.df_akhir)} kom
+                            </span>
                           </td>
-                          <td className="py-2 px-2 text-end font-mono tabular-nums font-medium text-[var(--text-primary)]">
-                            {fmtInt(item.df_akhir)}
-                          </td>
-                          <td className="py-2 px-2 text-end font-mono tabular-nums font-semibold text-[var(--accent-text)]">
-                            +{fmtDec(item.log2_rasio, 3)}
+                          <td className="py-2 px-2 text-end font-mono tabular-nums whitespace-nowrap">
+                            <span className="font-semibold text-[var(--accent-text)]">
+                              {fmtFoldMultiplier(item.log2_rasio)}
+                            </span>
+                            <span className="block text-[10px] text-[var(--text-muted)]">
+                              log2 +{fmtDec(item.log2_rasio, 2)}
+                            </span>
                           </td>
                           <td className="py-2 px-2 text-end font-mono tabular-nums">
                             {fmtInt(item.n_post_akhir)}
                           </td>
-                          <td className="py-2 ps-2 text-end font-mono tabular-nums">
+                          <td className="py-2 ps-2 text-end font-mono tabular-nums whitespace-nowrap">
                             <span
                               className={
                                 isConc
@@ -425,6 +501,15 @@ export function TrendsView() {
                             >
                               {fmtPct(item.porsi_post_terbesar * 100, 1)}
                             </span>
+                            {isConc ? (
+                              <span className="block font-sans text-[10px] font-medium text-[var(--warn-text)]">
+                                Terkonsentrasi di Sedikit Utas
+                              </span>
+                            ) : (
+                              <span className="block font-sans text-[10px] text-[var(--text-muted)]">
+                                Tersebar Luas
+                              </span>
+                            )}
                           </td>
                         </tr>
                       );

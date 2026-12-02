@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { FigureHeader } from "@/components/ui/figure-header";
 import { EmptyState, LoadingState } from "@/components/ui/empty-state";
+import { InfoTerm } from "@/components/ui/info-term";
 import { EngagementScatterChart } from "@/components/charts/engagement-charts";
 import {
   fmtDec,
@@ -49,6 +50,15 @@ const CORR_PAIRS: { x: KorelasiRow["x"]; y: KorelasiRow["y"] }[] = [
   { x: "pct_negatif", y: "score" },
   { x: "pct_negatif", y: "comments" },
 ];
+
+function describeSpearman(rho: number, significant: boolean): string {
+  if (!significant) return "Tidak Berhubungan";
+  const abs = Math.abs(rho);
+  const dir = rho > 0 ? "Positif" : "Negatif";
+  const strength =
+    abs >= 0.3 ? "Sedang" : abs >= 0.1 ? "Lemah" : "Sangat Lemah";
+  return `${dir} ${strength} · Sig.`;
+}
 
 export function EngagementView() {
   const { subreddits, yearMin, yearMax, resetFilters } = useGlobalFilters();
@@ -132,13 +142,16 @@ export function EngagementView() {
   return (
     <div className="space-y-3.5">
       {/* Compact Command Header */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-0.5 min-w-0">
           <h1 className="text-lg sm:text-xl font-bold tracking-[-0.02em] text-[var(--text-primary)] leading-tight">
-            Engagement &amp; Korelasi Statistik Non-Parametrik
+            Sentimen Negatif Memicu Diskusi Lebih Panjang, Bukan Score Lebih Tinggi
           </h1>
-          <p className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
-            SPEARMAN_BONFERRONI (9 uji/grup) · KRUSKAL_WALLIS · n = 2.573 post (&ge;10 komentar)
+          <p className="text-xs sm:text-[13px] text-[var(--text-secondary)] max-w-[78ch] leading-snug">
+            Kami menguji hubungan antara nada komentar di suatu unggahan dengan total score, rasio upvote, dan panjang diskusi pada 2.573 unggahan.
+          </p>
+          <p className="font-mono text-[10px] text-[var(--text-muted)] tabular-nums">
+            SPEARMAN_BONFERRONI (9 uji/grup) · KRUSKAL_WALLIS · n = 2.573 unggahan (&ge;10 komentar bersih)
           </p>
         </div>
 
@@ -172,9 +185,38 @@ export function EngagementView() {
         </div>
       </div>
 
+      {/* Plain-Language Conclusion Callout */}
+      <section aria-label="Kesimpulan utama korelasi engagement">
+        <Card className="p-3 sm:p-3.5 border-s-2 border-s-[var(--accent-solid)] bg-[var(--bg-surface)]">
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.05em] text-[var(--accent-text)]">
+            Kesimpulan Utama · Pola Unggahan Kontroversial
+          </p>
+          <p className="text-xs sm:text-[13px] text-[var(--text-primary)] mt-1 leading-relaxed">
+            Unggahan dengan banyak komentar negatif cenderung punya{" "}
+            <strong>rasio upvote lebih rendah</strong> (&rho; = -0,236*) dan{" "}
+            <strong>utas komentar lebih panjang</strong> (&rho; = +0,232*, mencapai +0,450* di r/MachineLearning), sementara pengaruh sentimen terhadap{" "}
+            <strong>total score hampir nol</strong> (&rho; = +0,011). Pola ini adalah ciri khas unggahan kontroversial yang memicu perdebatan panjang tanpa otomatis menaikkan skor akhir.
+          </p>
+        </Card>
+      </section>
+
       {/* Dense Kruskal-Wallis Telemetry Banner */}
       <section aria-label="Hasil uji Kruskal-Wallis">
-        <Card className="p-3.5 sm:p-4">
+        <Card className="p-3.5 sm:p-4 space-y-3">
+          <div className="space-y-0.5 border-b border-[var(--border-subtle)] pb-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-mono text-[11px] font-semibold text-[var(--accent-text)]">
+                KRUSKAL_01
+              </span>
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                Median Score Unggahan Positif Lebih Tinggi, Tetapi Pengaruh Praktisnya Sangat Kecil
+              </h2>
+              <InfoTerm termKey="kruskal" />
+            </div>
+            <p className="text-xs text-[var(--text-secondary)] leading-snug">
+              Artinya: secara statistik median score berbeda nyata antar kelompok sentimen (p = 0,0017), namun ukuran efek &epsilon;&sup2; = 0,0050 (&lt; 1%) membuktikan sentimen bukan penentu utama viralitas.
+            </p>
+          </div>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
             <div className="lg:col-span-5 grid grid-cols-3 gap-2">
               <div className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2 sm:p-2.5 min-w-0">
@@ -261,11 +303,16 @@ export function EngagementView() {
             <Card className="lg:col-span-7 p-3.5 sm:p-4">
               <FigureHeader
                 code="ENG_01"
-                title={`${X_LABELS[activeX]} vs ${Y_LABELS[activeY]}`}
+                title={`Sebaran Unggahan: ${X_LABELS[activeX]} vs ${Y_LABELS[activeY]}`}
                 subtitle={
                   activeCell
-                    ? `Sel aktif (${activeGroup}): ρ = ${fmtSignedDec(activeCell.rho, 3)}${activeCell.signifikan ? "*" : ""} · p_bonf = ${fmtPValue(activeCell.p_bonferroni)} · ${fmtInt(filteredPosts.length)} post tampil.`
+                    ? `Tafsir sel aktif (${activeGroup}): ${describeSpearman(activeCell.rho, activeCell.signifikan)} (ρ = ${fmtSignedDec(activeCell.rho, 3)}${activeCell.signifikan ? "*" : ""}). Setiap titik mewakili 1 unggahan Reddit.`
                     : `Menampilkan ${fmtInt(filteredPosts.length)} unggahan aktif.`
+                }
+                techMeta={
+                  activeCell
+                    ? `p_bonf = ${fmtPValue(activeCell.p_bonferroni)} · ${fmtInt(filteredPosts.length)} unggahan tampil (>= ${minCommentsPost} kom)`
+                    : undefined
                 }
                 actions={
                   <div
@@ -345,8 +392,8 @@ export function EngagementView() {
             <Card className="lg:col-span-5 p-3.5 sm:p-4">
               <FigureHeader
                 code="ENG_02"
-                title={`Pembanding: ${X_LABELS[activeX]} vs ${Y_LABELS[secondaryY]}`}
-                subtitle="Tampilan paralel otomatis untuk membandingkan konsistensi arah hubungan lintas metrik."
+                title={`Pembanding Langsung: ${X_LABELS[activeX]} vs ${Y_LABELS[secondaryY]}`}
+                subtitle="Artinya: bandingkan dua metrik berdampingan untuk melihat mengapa rasio upvote turun meski total score terlihat menyebar acak."
               />
               <EngagementScatterChart
                 posts={filteredPosts}
@@ -355,7 +402,7 @@ export function EngagementView() {
                 yMetric={secondaryY}
               />
               <div className="mt-2.5 border-t border-[var(--border-subtle)] pt-2 font-mono text-[11px] text-[var(--text-muted)]">
-                Klik sel mana saja pada matriks Spearman di bawah untuk menyinkronkan scatter plot.
+                Klik sel mana saja pada matriks Spearman di bawah untuk menyinkronkan kedua grafik scatter.
               </div>
             </Card>
           </div>
@@ -367,8 +414,15 @@ export function EngagementView() {
         <Card className="p-3.5 sm:p-4">
           <FigureHeader
             code="TAB_3.1"
-            title="Matriks Korelasi Spearman Lintas Grup + Signifikansi Bonferroni (Klik Sel untuk Cross-Filter)"
-            subtitle="Tanda (*) menandakan p_bonferroni < 0,05 (9 uji per kelompok, n = 2.573). Mengklik sel menyorot pasangan variabel tersebut pada scatter plot."
+            title={
+              <span className="inline-flex items-center gap-1.5 flex-wrap">
+                <span>Matriks Korelasi Spearman Lintas Grup + Koreksi Bonferroni</span>
+                <InfoTerm termKey="spearman" />
+                <InfoTerm termKey="bonferroni" />
+              </span>
+            }
+            subtitle="Artinya: setiap sel dilengkapi tafsir arah dan kekuatan hubungan. Klik sel untuk langsung memperbarui sumbu grafik scatter di atas."
+            techMeta="Tanda (*) menandakan p_bonferroni < 0,05 (9 uji per kelompok, n = 2.573 unggahan >= 10 komentar)."
             actions={
               <Badge tone="accent" className="whitespace-normal break-words max-w-full">
                 Aktif: {X_LABELS[activeX]} × {Y_LABELS[activeY]} ({activeGroup})
@@ -459,7 +513,10 @@ export function EngagementView() {
                                 {fmtSignedDec(cell.rho, 3)}
                                 {cell.signifikan ? "*" : ""}
                               </span>
-                              <span className="block text-[9px] opacity-80">
+                              <span className="block font-sans text-[10px] leading-tight mt-0.5">
+                                {describeSpearman(cell.rho, cell.signifikan)}
+                              </span>
+                              <span className="block text-[9px] opacity-75">
                                 {cell.signifikan
                                   ? `pb=${fmtPValue(cell.p_bonferroni)}`
                                   : "t.s."}
