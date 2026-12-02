@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "clean": "node -e \"const fs=require('fs');['.next','.next-dev'].forEach(d=>fs.rmSync(d,{recursive:true,force:true}))\"",
     "lint": "next lint",
     "typecheck": "tsc --noEmit"
   },

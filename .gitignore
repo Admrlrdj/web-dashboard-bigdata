@@ -5,6 +5,7 @@
 
 # Next.js build & static export
 /.next/
+/.next-dev/
 /out/
 
 # TypeScript build cache & generated env types
